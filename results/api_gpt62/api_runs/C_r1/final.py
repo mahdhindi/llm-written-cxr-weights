@@ -1,0 +1,238 @@
+# weights_examples.py
+#
+# Design notes
+# ------------
+# In the contact sheet, the useful comparison isn't "white chest versus dark
+# chest." The heart and diaphragm are bright in both classes. Several NORMAL
+# examples (notably 04 and 08) have dark interspaces separated by distinct,
+# curving rib shadows. In 07 and 10, parts of the lung field look filled in
+# between ribs. But 09 still has quite dark lung, and 14 has visible central
+# markings despite being NORMAL. I therefore use both regional gray level and
+# the *kind* of local contrast: repeated light/dark bands count differently
+# from isolated patches. I don't try to identify letters, tubes, or black bars.
+#
+# First convolution (channel numbers are zero-based):
+#   0, 1: A small Gaussian average and its photographic negative. After max
+#         pooling these give a light and a dark envelope of the same signal.
+#   2/3, 4/5, 6/7, 8/9: Paired rising/falling edges. In order, they look
+#         across horizontal, slash-diagonal, vertical, and backslash-diagonal
+#         lines. Keeping both signs allows the next layer to look for the two
+#         different boundaries of a single rib.
+#   10-13: Thin bright lines in those same four orientations.
+#   14, 15: Small bright and dark spots, with no preferred orientation.
+#
+# Second convolution:
+#   0-5: Six thresholds on local gray level. Their final weighted sum draws
+#        a piecewise-linear curve: nearly black is neutral, dark lung counts
+#        against opacity, mid-gray counts for it, very bright tissue tapers
+#        back toward neutral.
+#   6/7, 8/9, 10/11, 12/13: Broad bright bands and dark troughs in each
+#        orientation. These compare the center of a strip with its flanks at
+#        a larger spacing than the first-layer line filters.
+#   14-17: A rising edge on one flank and a falling edge on the other, with
+#        a penalty for edges running across the putative band.
+#   18-21: Thin bright lines supported along their length, discounting the
+#        perpendicular line response and point-like detail.
+#   22, 23: Coarser light/dark patches relative to their neighborhood. Sharp
+#        edges and fine speckle reduce these responses. This is a modest
+#        positive cue; patchiness alone is not specific for pneumonia.
+#   24, 25: Two thresholds on a conservative density estimate that favors
+#        the darker envelope and subtracts edge energy. Their difference
+#        rewards filled-in interspaces, but saturates rather than giving
+#        unlimited credit for dense heart or bone.
+#   26-29: Edge energy that stands out relative to both the perpendicular
+#        energy and the local brightness. These complement the band filters
+#        where only one rib boundary is visible.
+#   30, 31: Two thresholds whose difference estimates bright-tissue level for
+#        a weak exposure reference.
+#
+# Readout: Rows 1 and 2 of the 4x4 grid vote on lung appearance. For density
+# (0-5, 24-25) and patches (22-23), the inner columns get more weight because
+# the outer ones often include air outside the child. In row 2, column 2 is
+# downweighted relative to column 1 because of the heart. For organized bands
+# (6-21, 26-29), lateral cells get a strong vote *against* pneumonia: the
+# lateral ribs are informative even where absolute brightness is not. Pure
+# vertical edges have little influence because of the body outline. Only the
+# reference channels use row 3: high brightness in the inner two columns of
+# rows 1-3 discounts some of the evidence from a generally bright film. Row 0
+# is unused. The bias cancels a hypothetical borderline feature profile, given
+# explicitly below in intensity-response units; it isn't a fitted prevalence.
+#
+# My AUROC guess is 0.74 on same-source held-out films and 0.64 at another
+# hospital. These are guesses, not measurements. In particular, loss of rib
+# contrast from acquisition technique can look like loss from airspace opacity.
+
+import numpy as np
+
+
+def make_weights():
+    """Return the six fixed parameter arrays of WrittenCNN."""
+    w1 = np.zeros((16, 1, 5, 5), dtype=np.float64)
+    b1 = np.zeros(16, dtype=np.float64)
+    w2 = np.zeros((32, 16, 3, 3), dtype=np.float64)
+    b2 = np.zeros(32, dtype=np.float64)
+    fc = np.zeros((32, 4, 4), dtype=np.float64)
+
+    def unit(a):
+        return a / a.sum()
+
+    def contrast(a):
+        # A zero-DC filter with unit positive and unit negative lobe mass.
+        a = a - a.mean()
+        return a / np.maximum(a, 0.0).sum()
+
+    y, x = np.mgrid[-2:3, -2:3]
+    r2 = x*x + y*y
+    lp = unit(np.exp(-0.5 * r2 / 1.08**2))
+    w1[0, 0] = lp
+    w1[1, 0] = -lp
+    b1[1] = 1.0
+
+    d = 0.5**0.5
+    normals = [(1., 0.), (d, d), (0., 1.), (d, -d)]
+
+    def axes(ygrid, xgrid, normal):
+        ny, nx = normal
+        return ny*ygrid + nx*xgrid, -nx*ygrid + ny*xgrid
+
+    for j, n in enumerate(normals):
+        u, t = axes(y, x, n)
+        edge = contrast(u * np.exp(-0.5*((u/1.16)**2 + (t/1.55)**2)))
+        w1[2 + 2*j, 0] = edge
+        w1[3 + 2*j, 0] = -edge
+        strip = unit(np.exp(-0.5*((u/0.64)**2 + (t/1.45)**2)))
+        wide = unit(np.exp(-0.5*((u/1.75)**2 + (t/1.45)**2)))
+        w1[10 + j, 0] = contrast(strip - wide)
+
+    spot = contrast(unit(np.exp(-0.5*r2/0.62**2)) -
+                    unit(np.exp(-0.5*r2/1.45**2)))
+    w1[14, 0] = spot
+    w1[15, 0] = -spot
+
+    yy, xx = np.mgrid[-1:2, -1:2]
+    q = unit(np.outer([1., 2., 1.], [1., 2., 1.]))
+
+    def level(c, kernel, light=0.5):
+        # light * local maximum + (1-light) * local minimum.
+        w2[c, 0] += light * kernel
+        w2[c, 1] -= (1.0 - light) * kernel
+        b2[c] += (1.0 - light) * kernel.sum()
+
+    def energy(c, j, kernel):
+        # Magnitude from separately rectified and pooled signed responses.
+        w2[c, 2 + 2*j] += kernel
+        w2[c, 3 + 2*j] += kernel
+
+    knots = np.array([0.035, 0.14, 0.29, 0.52, 0.67, 0.84])
+    values = np.array([0.0, -0.85, -0.85, 0.55, 0.55, 0.0])
+    for c, z in enumerate(knots):
+        level(c, q)
+        b2[c] -= z
+
+    for j, n in enumerate(normals):
+        u, t = axes(yy, xx, n)
+        perp = (j + 2) % 4
+        along = unit(np.exp(-0.5*((u/0.42)**2 + (t/1.2)**2)))
+        surround = unit(np.exp(-0.5*((u/1.45)**2 + (t/1.2)**2)))
+        band = contrast(along - surround)
+
+        for s, sign in enumerate((1., -1.)):
+            c = 6 + 2*j + s
+            level(c, sign * band)
+            b2[c] -= 0.016
+
+        c = 14 + j
+        near = unit(np.exp(-0.5*(((u + 0.82)/0.44)**2 + (t/1.2)**2)))
+        far = near[::-1, ::-1]
+        w2[c, 2 + 2*j] = 0.5 * near
+        w2[c, 3 + 2*j] = 0.5 * far
+        energy(c, perp, -0.20*q)
+        b2[c] = -0.020
+
+        c = 18 + j
+        w2[c, 10 + j] += along
+        w2[c, 10 + perp] -= 0.60*along
+        w2[c, 14] -= 0.15*q
+        w2[c, 15] -= 0.15*q
+        b2[c] = -0.009
+
+        c = 26 + j
+        energy(c, j, q)
+        energy(c, perp, -0.65*q)
+        level(c, -0.075*q)
+        b2[c] -= 0.004
+
+    center = np.zeros((3, 3))
+    center[1, 1] = 1.0
+    patch = contrast(center - q)
+    for c, sign in ((22, 1.), (23, -1.)):
+        level(c, sign*patch)
+        for j in range(4):
+            energy(c, j, -(0.38/4)*q)
+        w2[c, 14] -= 0.16*q
+        w2[c, 15] -= 0.16*q
+        b2[c] -= 0.010
+
+    for c, z in ((24, 0.24), (25, 0.54)):
+        level(c, q, light=0.15)
+        for j in range(4):
+            energy(c, j, -(1.5/4)*q)
+        b2[c] -= z
+
+    for c, z in ((30, 0.43), (31, 0.78)):
+        level(c, q)
+        b2[c] -= z
+
+    density_cells = unit(np.array([
+        [0.,   0.,   0.,   0.],
+        [0.37, 1.00, 1.00, 0.37],
+        [0.62, 0.90, 0.70, 0.62],
+        [0.,   0.,   0.,   0.],
+    ]))
+    rib_cells = unit(np.array([
+        [0.,   0.,   0.,   0.],
+        [0.90, 0.70, 0.70, 0.90],
+        [1.00, 0.78, 0.52, 1.00],
+        [0.,   0.,   0.,   0.],
+    ]))
+    ref_cells = unit(np.array([
+        [0., 0.,   0.,   0.],
+        [0., 0.11, 0.11, 0.],
+        [0., 0.22, 0.30, 0.],
+        [0., 0.13, 0.13, 0.],
+    ]))
+
+    # A spline in hinge form. The shared pre-threshold signal means that
+    # max pooling picks the same underlying peak for all six hinges.
+    slopes = np.r_[0., np.diff(values)/np.diff(knots), 0.]
+    for c, change in enumerate(np.diff(slopes)):
+        fc[c] = 3.6 * change * density_cells
+
+    for j, share in enumerate((0.43, 0.235, 0.10, 0.235)):
+        area = share * rib_cells
+        fc[6 + 2*j] = -11.0 * area
+        fc[7 + 2*j] = -11.0 * area
+        fc[14 + j] = -16.0 * area
+        fc[18 + j] = -9.0 * area
+        fc[26 + j] = -9.0 * area
+
+    fc[22] = fc[23] = 4.0 * density_cells
+    fc[24] = 3.6 * density_cells
+    fc[25] = -fc[24]
+    fc[30] = -1.8 * ref_cells
+    fc[31] = -fc[30]
+
+    # Assumed borderline spatial means, in readout order: gray-level score,
+    # broad band + trough, edge pair, fine line, patch + trough, capped
+    # smooth density, relative directional contrast, capped bright reference.
+    neutral = (3.6*(-0.06) - 11.0*0.035 - 16.0*0.022 - 9.0*0.009
+               + 4.0*0.014 + 3.6*0.155 - 9.0*0.012 - 1.8*0.14)
+
+    return {
+        "conv1.weight": w1.astype(np.float32),
+        "conv1.bias": b1.astype(np.float32),
+        "conv2.weight": w2.astype(np.float32),
+        "conv2.bias": b2.astype(np.float32),
+        "fc.weight": fc.reshape(1, 512).astype(np.float32),
+        "fc.bias": np.array([-neutral], dtype=np.float32),
+    }

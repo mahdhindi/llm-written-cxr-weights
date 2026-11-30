@@ -1,0 +1,126 @@
+{
+  "condition": "H",
+  "run": 1,
+  "model_requested": "gpt-6.2-astra",
+  "model_reported": [
+    "gpt-6.2-astra"
+  ],
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenAI Responses API, full history resent each turn"
+  },
+  "images_attached": [],
+  "practice_passes": 11,
+  "finished": true,
+  "wall_seconds": 527.4,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "gpt-6.2-astra",
+      "seconds": 41.0,
+      "input_tokens": 84861,
+      "output_tokens": 1444,
+      "reasoning_tokens": 965
+    },
+    {
+      "turn": 1,
+      "model": "gpt-6.2-astra",
+      "seconds": 30.5,
+      "input_tokens": 153528,
+      "output_tokens": 1169,
+      "reasoning_tokens": 611
+    },
+    {
+      "turn": 2,
+      "model": "gpt-6.2-astra",
+      "seconds": 51.9,
+      "input_tokens": 154615,
+      "output_tokens": 1794,
+      "reasoning_tokens": 1124
+    },
+    {
+      "turn": 3,
+      "model": "gpt-6.2-astra",
+      "seconds": 39.4,
+      "input_tokens": 155814,
+      "output_tokens": 1235,
+      "reasoning_tokens": 566
+    },
+    {
+      "turn": 4,
+      "model": "gpt-6.2-astra",
+      "seconds": 35.9,
+      "input_tokens": 157012,
+      "output_tokens": 1188,
+      "reasoning_tokens": 463
+    },
+    {
+      "turn": 5,
+      "model": "gpt-6.2-astra",
+      "seconds": 25.8,
+      "input_tokens": 158266,
+      "output_tokens": 1190,
+      "reasoning_tokens": 423
+    },
+    {
+      "turn": 6,
+      "model": "gpt-6.2-astra",
+      "seconds": 43.7,
+      "input_tokens": 159562,
+      "output_tokens": 1453,
+      "reasoning_tokens": 741
+    },
+    {
+      "turn": 7,
+      "model": "gpt-6.2-astra",
+      "seconds": 44.8,
+      "input_tokens": 160803,
+      "output_tokens": 1565,
+      "reasoning_tokens": 804
+    },
+    {
+      "turn": 8,
+      "model": "gpt-6.2-astra",
+      "seconds": 47.7,
+      "input_tokens": 162093,
+      "output_tokens": 1253,
+      "reasoning_tokens": 547
+    },
+    {
+      "turn": 9,
+      "model": "gpt-6.2-astra",
+      "seconds": 33.0,
+      "input_tokens": 163327,
+      "output_tokens": 1279,
+      "reasoning_tokens": 553
+    },
+    {
+      "turn": 10,
+      "model": "gpt-6.2-astra",
+      "seconds": 31.6,
+      "input_tokens": 164582,
+      "output_tokens": 945,
+      "reasoning_tokens": 461
+    },
+    {
+      "turn": 11,
+      "model": "gpt-6.2-astra",
+      "seconds": 23.9,
+      "input_tokens": 165595,
+      "output_tokens": 1298,
+      "reasoning_tokens": 189
+    }
+  ],
+  "tokens": {
+    "input": 1840058,
+    "output": 15813,
+    "reasoning": 7447
+  },
+  "scoring_output": [
+    "# Condition H_api_r1: LLM edit of the trained ResNet-50's final layer (scoring half of the official test folder (patients not in the practice half), n = 312; size-matched pairs within it: 72 images)\n\n| Model | How | Test AUROC [95% CI] | Accuracy | Sensitivity | Specificity | Balanced acc. | Size-matched AUROC |\n|---|---|---|---|---|---|---|---|\n| ResNet-50, trained (unedited) | gradient descent, A1 protocol, seed 42 | 0.965 [0.942, 0.983] | 0.763 | 0.995 | 0.354 | 0.674 | 0.910 |\n| ResNet-50 + threshold moved on practice set | rival: one number changed (threshold 0.999, Youden on the 306 practice images) | 0.965 [0.942, 0.983] | 0.904 | 0.920 | 0.876 | 0.898 | 0.910 |\n| ResNet-50 edited by Astra-API | no gradients; 2048 of 2,048 weights changed, bias +0.018 -> -7.000 | 0.977 [0.955, 0.992] | 0.926 | 0.915 | 0.947 | 0.931 | 0.924 |\n| Last layer re-trained on the practice images | rival: logistic regression on the same 306 practice images (C=1.0 by 5-fold CV); gradient-based | 0.982 [0.966, 0.994] | 0.955 | 0.970 | 0.929 | 0.950 | 0.927 |"
+  ],
+  "scoring_ok": true
+}

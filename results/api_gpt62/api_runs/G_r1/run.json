@@ -1,0 +1,110 @@
+{
+  "condition": "G",
+  "run": 1,
+  "model_requested": "gpt-6.2-astra",
+  "model_reported": [
+    "gpt-6.2-astra"
+  ],
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenAI Responses API, full history resent each turn"
+  },
+  "images_attached": [],
+  "practice_passes": 9,
+  "finished": true,
+  "wall_seconds": 276.7,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "gpt-6.2-astra",
+      "seconds": 37.7,
+      "input_tokens": 68724,
+      "output_tokens": 1751,
+      "reasoning_tokens": 1390
+    },
+    {
+      "turn": 1,
+      "model": "gpt-6.2-astra",
+      "seconds": 8.9,
+      "input_tokens": 136695,
+      "output_tokens": 396,
+      "reasoning_tokens": 70
+    },
+    {
+      "turn": 2,
+      "model": "gpt-6.2-astra",
+      "seconds": 26.2,
+      "input_tokens": 137535,
+      "output_tokens": 1060,
+      "reasoning_tokens": 472
+    },
+    {
+      "turn": 3,
+      "model": "gpt-6.2-astra",
+      "seconds": 11.3,
+      "input_tokens": 138637,
+      "output_tokens": 515,
+      "reasoning_tokens": 54
+    },
+    {
+      "turn": 4,
+      "model": "gpt-6.2-astra",
+      "seconds": 18.1,
+      "input_tokens": 139612,
+      "output_tokens": 831,
+      "reasoning_tokens": 369
+    },
+    {
+      "turn": 5,
+      "model": "gpt-6.2-astra",
+      "seconds": 19.5,
+      "input_tokens": 140588,
+      "output_tokens": 793,
+      "reasoning_tokens": 419
+    },
+    {
+      "turn": 6,
+      "model": "gpt-6.2-astra",
+      "seconds": 20.0,
+      "input_tokens": 141476,
+      "output_tokens": 825,
+      "reasoning_tokens": 389
+    },
+    {
+      "turn": 7,
+      "model": "gpt-6.2-astra",
+      "seconds": 8.4,
+      "input_tokens": 142426,
+      "output_tokens": 448,
+      "reasoning_tokens": 101
+    },
+    {
+      "turn": 8,
+      "model": "gpt-6.2-astra",
+      "seconds": 13.8,
+      "input_tokens": 143287,
+      "output_tokens": 604,
+      "reasoning_tokens": 203
+    },
+    {
+      "turn": 9,
+      "model": "gpt-6.2-astra",
+      "seconds": 18.7,
+      "input_tokens": 144202,
+      "output_tokens": 868,
+      "reasoning_tokens": 17
+    }
+  ],
+  "tokens": {
+    "input": 1333182,
+    "output": 8091,
+    "reasoning": 3484
+  },
+  "scoring_output": [
+    "# Condition G: linear head on a frozen ImageNet ResNet-50 (official test folder, n = 618)\n\n| Head on frozen ImageNet ResNet-50 | How | Test AUROC [95% CI] | Sens. | Spec. | Features used | Size-matched AUROC (140 img) |\n|---|---|---|---|---|---|---|\n| Head written by Astra-API | no training; 9 practice passes + feature report | 0.899 [0.872, 0.920] | 0.930 | 0.606 | 29 | 0.714 |\n| Selection rule (mechanical rival) | top-32 features by separation on the 782 practice images seen; no gradients | 0.883 [0.853, 0.905] | 0.817 | 0.801 | 32 | 0.669 |\n| Linear probe (trained) | logistic regression on 4,424 training images, C=0.01 chosen on practice; fit 1.0 s | 0.947 [0.926, 0.963] | 0.992 | 0.532 | 2047 | 0.862 |\n| Best of 9 random heads | matched random search, 100 repetitions: median [5th-95th pct]; max 0.787; share >= Astra 0% | 0.656 [0.538, 0.750] | | | 2048 | 0.548 (median) |"
+  ],
+  "scoring_ok": true
+}

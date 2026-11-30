@@ -1,0 +1,58 @@
+{
+  "edit_file": "api_runs/E_r3/final.py",
+  "llm": "Astra-API",
+  "pool": "test_half",
+  "n_practice": 306,
+  "n_scoring": 312,
+  "checkpoint": "runs/resnet50__abl-none__frac-1__seed-42/best.pt",
+  "practice_passes": 5,
+  "weights_changed": 924,
+  "n_size_matched": 72,
+  "rows": [
+    {
+      "model": "ResNet-50, trained (unedited)",
+      "how": "gradient descent, A1 protocol, seed 42",
+      "threshold": 0.5,
+      "auroc": 0.9652688219860364,
+      "auroc_ci": [
+        0.9415141088274933,
+        0.9829712711196397
+      ],
+      "accuracy": 0.7628205128205128,
+      "sensitivity": 0.9949748743718593,
+      "specificity": 0.35398230088495575,
+      "balanced_accuracy": 0.6744785876284075,
+      "auroc_size_matched": 0.9104938271604938
+    },
+    {
+      "model": "ResNet-50 + threshold moved on practice set",
+      "how": "rival: one number changed (threshold 0.999, Youden on the 306 practice images)",
+      "threshold": 0.9988865256309509,
+      "auroc": 0.9652688219860364,
+      "auroc_ci": [
+        0.9415141088274933,
+        0.9829712711196397
+      ],
+      "accuracy": 0.9038461538461539,
+      "sensitivity": 0.9195979899497487,
+      "specificity": 0.8761061946902655,
+      "balanced_accuracy": 0.8978520923200071,
+      "auroc_size_matched": 0.9104938271604938
+    },
+    {
+      "model": "ResNet-50 edited by Astra-API",
+      "how": "no gradients; 924 of 2,048 weights changed, bias +0.018 -> -6.890",
+      "threshold": 0.5,
+      "auroc": 0.9649130608796193,
+      "auroc_ci": [
+        0.9415462959279345,
+        0.9830616185686606
+      ],
+      "accuracy": 0.907051282051282,
+      "sensitivity": 0.9396984924623115,
+      "specificity": 0.8495575221238938,
+      "balanced_accuracy": 0.8946280072931027,
+      "auroc_size_matched": 0.9066358024691359
+    }
+  ]
+}

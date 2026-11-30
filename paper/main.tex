@@ -1,0 +1,383 @@
+% =====================================================================
+%  Preprint draft, Springer LNCS format (MICCAI style).
+%  Compile with pdfLaTeX + BibTeX (Overleaf default).
+%  llncs.cls and splncs04.bst are included for convenience; Overleaf
+%  also provides them.
+%
+% =====================================================================
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{hyperref}
+\usepackage{color}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\urlstyle{rm}
+\graphicspath{{figures/}}
+
+\newcommand{\Astra}{GPT-6 Astra}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{Can an LLM Write a Medical Classifier's Weights?\\
+A Controlled Test of Weight-Space Programming on Pediatric Chest X-rays}
+
+\titlerunning{Can an LLM Write a Medical Classifier's Weights?}
+
+\author{Mahd Hindi\inst{1} \and
+Khaled AlHassani\inst{1} \and
+Abdulla AlKaabi\inst{1} \and
+Fady Alnajjar\inst{1} \and
+Salah Bouktif\inst{1}}
+
+\authorrunning{M. Hindi et al.}
+
+\institute{College of Computing and AI, United Arab Emirates University, Al Ain, United Arab Emirates\\
+\email{\{700039878, 201614667, 700052990, fady.alnajjar, SalahB\}@uaeu.ac.ae}}
+
+\maketitle
+
+\begin{abstract}
+Medical image classifiers are normally trained by gradient descent on labelled data.
+A recent report claims that a frontier large language model (LLM) can instead write a network's weights directly, but its successes came from tasks whose rules the model can read.
+Whether this works on medical images, and how it compares with fair baselines, is unknown.
+We test it on pneumonia detection in pediatric chest X-rays, with patient-grouped splits and a held-out test collection.
+An LLM wrote all weights of a small CNN under five information conditions, run three times each through an API with GPT-6.2 Astra and once by chat with GPT-6 Astra.
+Practice feedback lifted every model well above random search given the same number of evaluations, and a report on the network's own channels lifted it furthest (test AUROC 0.847\,$\pm$\,0.015 for GPT-6.2 and 0.859\,$\pm$\,0.016 for GPT-6), above the same CNN trained on the same 782 practice images (0.734) but below training on the full training set (0.882).
+A fixed bank of edge filters read out by a simple selection rule, with no LLM and no gradients, reached 0.893: the LLM's gain came from choosing edge texture as the cue.
+On a frozen ResNet-50, LLM-written heads beat a mechanical selection rule (+0.019) but not a trained probe.
+LLM weight-writing is feasible and reproducible here, but it did not beat a fixed edge-filter bank or full gradient training.
+\keywords{Large language models \and Weight-space programming \and Chest X-ray \and Evaluation}
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+Every weight of a deployed medical classifier is normally set by an optimiser that reads labelled data.
+Takehi et al.~\cite{takehi2026} recently reported a different route, \emph{weight-space programming}: a general-purpose LLM, \Astra, reads a network's raw weights, reasons about what each part computes, and writes new values directly.
+In their experiments it named the game a policy network plays from its weights alone, repaired a stalled driving policy by editing 3.5\,\% of its weights, removed a repetition loop from a small language model, and wrote game-playing networks from an all-zero start that beat a PPO agent trained for 100 million steps.
+
+Two features of that work limit what it says about medicine.
+First, the successes came either from tasks whose rules the LLM can read (game source code, a simulator) or from models with one clear fault to remove; a medical image has neither a specification nor a single bug.
+Second, the report is an early, non-peer-reviewed blog post, and medical tasks were outside its scope.
+LLM-driven program search has produced verified results in mathematics~\cite{romeraparedes2024}, and networks that generate other networks' weights have a long history~\cite{ha2017}.
+
+\noindent\textbf{Weight-space programming in medicine.}
+Several preprints followed the report within weeks.
+Lindholz et al.~\cite{lindholz2026} had two LLMs, including \Astra, write a small CNN in one reply from medical knowledge alone, on six MedMNIST tasks at $28\times28$ pixels (including PneumoniaMNIST, derived from the same Kermany collection) and one MRI task; the LLM-written networks were above chance but below the same network trained on 256 labels.
+Their setting has no practice feedback, no random-search baseline and no pretrained network, and the prompt named the dataset and its classes but did not describe the images.
+Varam et al.~\cite{varam2026} applied the idea to EEG and ECG: with a few practice subjects and feedback, an LLM wrote an EEG classifier from zeros that matched gradient training on more subjects, but no LLM improved an already well-trained network.
+Other work uses LLMs to audit and repair small clinical decision networks from their weights~\cite{nusrat2026,liu2026}, and a critique finds that LLMs' readings of weights often rest on recognising familiar datasets~\cite{ahmed2026}.
+None of these studies varies what feedback the LLM receives on a medical image task, or compares it with non-LLM methods given the same information.
+
+We address both on the Kermany pediatric chest X-ray dataset~\cite{kermany2018}, a benchmark on which reported accuracies often come from random image-level splits~\cite{singh2024} that can place images of the same child on both sides; we keep patients separate and score once on the official test collection.
+Our question is: \emph{can an LLM, writing every weight by reasoning, beat non-LLM methods given the same information and the same number of evaluations, and how close does it come to gradient training?}
+
+\noindent\textbf{Main contributions.}
+\begin{enumerate}
+\item A controlled test of LLM weight-space programming on full-resolution chest X-rays with patient-grouped splits, in three modes (writing a CNN from scratch, writing the last layer of a frozen pretrained network, editing a fine-tuned network), with three API runs per condition, a second model version and a second LLM.
+\item Rivals given the same information as the LLM: a random search matched to its evaluation budget, fixed filter banks and a mechanical selection rule fed the same kind of report, and gradient training on the same practice images and on the full training set.
+\item An ablation over what the LLM is given: example images add little, practice scores help, and a report on the network's own channels helps most.
+\item A negative result that bounds the claim: the LLM's best networks rediscover edge texture, and a fixed edge-filter bank with a selection rule does as well or better.
+\end{enumerate}
+
+% =====================================================================
+\section{Method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 5mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=10mm, text width=22mm, fill=gray!8},
+  hot/.style={box, fill=orange!15},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (prompt) {Prompt: task, preprocessing, network code and shapes};
+\node[hot, right=of prompt] (llm) {LLM writes a Python weight file};
+\node[box, right=of llm] (check) {Static check +\\ isolated sandbox};
+\node[box, right=of check] (pass) {Practice pass on practice images, \emph{no training}};
+\node[box, below=6mm of check] (fb) {Feedback: scores, per-image table [+ report]};
+\node[hot, below=6mm of llm] (final) {FINAL file};
+\node[box, below=6mm of prompt] (test) {Test collection, scored \emph{once}};
+\draw[arr] (prompt) -- (llm);
+\draw[arr] (llm) -- (check);
+\draw[arr] (check) -- (pass);
+\draw[arr] (pass.south) |- (fb.east);
+\draw[arr] (fb.north west) -- node[below left=-1pt, font=\scriptsize, align=right] {up to 20} (llm.south east);
+\draw[arr] (llm) -- (final);
+\draw[arr] (final) -- (test);
+\end{tikzpicture}
+\caption{The practice loop. Each condition is a fresh LLM chat. The LLM returns a file that builds every weight; a static check and a sandbox enforce the rules before the weights are loaded. Practice passes return feedback on practice images only; the LLM decides when to stop, and its FINAL file is scored once on the test collection. Conditions differ only in what the prompt and the feedback contain (Table~\ref{tab:conds}).}
+\label{fig:loop}
+\end{figure}
+
+\subsection{Networks the LLM writes}
+\noindent\textbf{Small CNN.}
+\texttt{WrittenCNN} has conv1 ($1\!\to\!16$, $5\times5$, stride~2), ReLU and $2\times2$ max-pooling, conv2 ($16\!\to\!32$, $3\times3$), ReLU and max-pooling, a $4\times4$ adaptive average pool, and one linear unit ($512\!\to\!1$): 5,569 parameters.
+The same architecture is used by the LLM, by the random rivals and by gradient training.
+
+\noindent\textbf{Last layer of a frozen pretrained network.}
+For condition G the backbone is an ImageNet ResNet-50~\cite{he2016} (\texttt{IMAGENET1K\_V2}), never trained on X-rays and kept frozen; the LLM writes only the last layer (2,048 weights and a bias), starting from zeros.
+
+\noindent\textbf{Editing a fine-tuned network.}
+For conditions E and H the network is a ResNet-50 fully fine-tuned on the training split (seed 42); the LLM receives its current last layer and edits it.
+
+\subsection{Information conditions}
+Table~\ref{tab:conds} lists what each condition gives the LLM.
+Every condition receives the exact architecture, the preprocessing code path and the scoring rule, but not the dataset's name or class proportions.
+Fig.~\ref{fig:loop} shows the loop: in a \emph{practice pass} the LLM sends a complete weight file, which we run once, with no training, on the next 256 of 782 practice images (cycling), returning AUROC, accuracy, sensitivity, specificity, per-class mean probability and a per-image score table.
+The \emph{channel report} (F) adds, for each of the 16 conv1 and 32 conv2 channels, the mean activation per class, its \emph{separation} (the AUROC of that channel's mean activation alone), the share of images on which it is silent, and, for conv2, its mean contribution to the logit per class.
+The \emph{feature report} (G, H) gives the same statistics for each of the 2,048 ResNet-50 features, sorted by separation; no images are attached in G, E or H because those features have no names.
+
+\begin{table}[t]
+\centering
+\caption{Information conditions. Letters follow the order in which conditions were run; rows are ordered by how much information the LLM receives.}
+\label{tab:conds}
+\setlength{\tabcolsep}{2.5pt}
+\scriptsize
+\begin{tabular}{@{}llccl@{}}
+\toprule
+ & Network and task & Examples & Practice passes & Feedback \\
+\midrule
+A & Small CNN, write all weights & -- & -- & -- \\
+C & Small CNN, write all weights & 16 & -- & -- \\
+B & Small CNN, write all weights & -- & up to 20 & scores only \\
+D & Small CNN, write all weights & 16 & up to 20 & scores only \\
+F & Small CNN, write all weights & 16 & up to 20 & + channel report \\
+\midrule
+G & Frozen ImageNet ResNet-50, write last layer & -- & up to 20 & + feature report \\
+E & Fine-tuned ResNet-50, edit last layer & -- & up to 20 & scores only \\
+H & Fine-tuned ResNet-50, edit last layer & -- & up to 20 & + feature report \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rules}
+The LLM returns a Python file that builds each array from constants and formulas, importing only \texttt{numpy} and \texttt{math}; it may not read files, call the network or draw random numbers.
+A static check and an isolated subprocess enforce these restrictions before any weight is loaded.
+The prompts forbid optimisation, gradient estimation, finite differences, search loops, and any weight computed as a formula of the reported numbers (for example, setting a weight proportional to a channel's separation).
+Every change must be designed and explained.
+The conditions were designed in sequence: A--D were scored on the test folder before F, G, E and H were designed, so the later conditions were informed by earlier test results, although no run received test feedback except the practice half used in E and H.
+
+\subsection{Rivals}
+\noindent\textbf{Matched random search}~\cite{bergstra2012}.
+We draw $N$ random networks (PyTorch default initialisation), score each on the same $N$ practice slices, and keep the best; $N$ is the number of practice evaluations the matching LLM run used.
+Each search is repeated 100 times; a \emph{random-initialisation floor} scores 200 untrained networks with no selection.
+
+\noindent\textbf{Fixed filter banks} (rivals for F).
+We replace the LLM's filters with a fixed bank of 16 $5\times5$ filters in the geometry of conv1 (stride 2, ReLU, $2\times2$ max-pooling, $4\times4$ grid average; 256 features): either a textbook bank (mean, Sobel $x$/$y$, Laplacian and 12 Gabor filters) or a random bank (three seeds).
+Each bank is read out in two ways on the 782 practice images: the \emph{selection rule} below (no gradients), and logistic regression with $C$ chosen by 5-fold cross-validation on those images.
+We also score single image features alone, including the mean Sobel edge magnitude.
+
+\noindent\textbf{Selection rule.}
+The mechanical version of ``read the report and keep what separates'': keep the top-$k$ features by $|\text{separation}-0.5|$ on the practice images, with weights $\pm1/(k\sigma)$ and $k$ chosen on those images; no gradients.
+
+\noindent\textbf{Gradient training.}
+The same small CNN trained with AdamW (learning rate $10^{-3}$, 12 epochs, checkpoint by validation AUROC, seeds 42 and 43), either on the 4,424 training images or, \emph{data-matched}, on the 782 practice images only (80/20 split by patient for checkpoint selection).
+For G, a logistic-regression probe on the frozen features of the 4,424 training images, or of the 782 practice images; for E and H, the threshold moved by Youden's index on the practice images, and the last layer re-trained by logistic regression on the same practice images.
+
+% =====================================================================
+\section{Experimental Setup}
+
+\noindent\textbf{Dataset.}
+The Kermany pediatric chest X-ray collection~\cite{kermany2018} contains frontal radiographs of children aged one to five labelled normal or pneumonia.
+Images are converted to 8-bit grayscale, padded to a square with black bars and resized to $224\times224$.
+After byte-identical duplicates are removed, the training pool is split \emph{by patient} (seed 42) into 4,424 training and 782 validation images; the validation images serve as the \emph{practice set}, the only source of LLM feedback for A--G.
+The official test folder (624 images in the public release; 618 after six byte-identical duplicates are removed: 231 normal, 387 pneumonia) is a separately collected set and is scored once per run.
+Patient identities are read from the file names: pneumonia files \texttt{person123\_bacteria\_45} belong to patient 123, and normal files \texttt{IM-0123-0001} or \texttt{NORMAL2-IM-0123-0001} to patient 0123 of their naming series; identifiers are kept separate per original folder, because numbers cannot be linked across folders, and the one file whose name does not parse is treated as its own patient.
+No child appears in two splits.
+Because the fine-tuned ResNet-50 is already near-perfect on the practice set (AUROC 0.9995), E and H take practice feedback from one patient-grouped half of the test folder (306 images) and are scored on the other half (312 different children).
+
+\noindent\textbf{LLM runs.}
+Each condition was first run once by hand in the chat interface of \Astra{} (F three times; one F chat with Claude Fable 5.2, Anthropic).
+For the repeats, a script ran every condition three times through the OpenAI Responses API with \texttt{gpt-6.2-astra} (reasoning effort \texttt{high}): it sends the same prompt and attachments, runs every practice file with the same commands, returns the full output, and scores the FINAL file once.
+The full history is resent each turn; in G and H, practice outputs older than the newest are shortened to their first 40 lines to fit the context.
+The 24 API runs used 15.3\,M input and 0.53\,M output tokens; transcripts, weight files, logs, model identifiers and token counts are public~\cite{repo}.
+Each chat or API run started fresh, with no access to earlier runs.
+
+\noindent\textbf{Implementation details.}
+All network evaluation and training ran on NVIDIA T4 GPUs (Google Colab, Kaggle).
+Training the small CNN takes 3.3\,min per seed; an LLM run on the small CNN took 4--72\,min of wall-clock time.
+We claim no speed or compute benefit for weight-writing.
+The primary metric is test AUROC with a 95\,\% bootstrap confidence interval (1,000 resamples); paired comparisons use 2,000 paired resamples of images.
+For three runs we report the mean, the sample standard deviation and the individual values.
+
+% =====================================================================
+\section{Results}
+
+\begin{table}[t]
+\centering
+\caption{Small CNN (5,569 parameters), official test folder ($n{=}618$), test AUROC. GPT-6 Astra: one chat (F: three chats, mean\,$\pm$\,SD). GPT-6.2 Astra: three API runs, mean\,$\pm$\,sample SD and individual values. Random rows: median [5th--95th percentile] over 100 searches.}
+\label{tab:main}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Weights obtained by & GPT-6 (chat) & GPT-6.2 (API) & GPT-6.2 runs (evaluations) \\
+\midrule
+A\; zero-shot & 0.519 & 0.637\,$\pm$\,0.031 & 0.602, 0.651, 0.660 (0) \\
+C\; 16 example images & 0.599 & 0.711\,$\pm$\,0.035 & 0.681, 0.750, 0.702 (0) \\
+B\; practice scores & 0.737 & 0.793\,$\pm$\,0.007 & 0.785, 0.797, 0.797 (9, 8, 12) \\
+D\; images + practice & 0.745 & 0.814\,$\pm$\,0.010 & 0.819, 0.803, 0.820 (11, 11, 9) \\
+\textbf{F\; + channel report} & \textbf{0.859\,$\pm$\,0.016} & \textbf{0.847\,$\pm$\,0.015} & 0.831, 0.853, 0.858 (13, 4, 6) \\
+F\; Claude Fable 5.2 (chat) & 0.876 & & (11) \\
+\midrule
+Random init., no selection (200) & \multicolumn{3}{l}{0.491 [0.245, 0.752]} \\
+Best of $N$ random ($N$=4--13) & \multicolumn{3}{l}{median 0.691--0.719; 95th pct.\ 0.769--0.790; max 0.821--0.854} \\
+Trained, 782 practice images & \multicolumn{3}{l}{0.734 (seeds 42, 43: 0.739, 0.729)} \\
+Trained, 4,424 training images & \multicolumn{3}{l}{0.882\,$\pm$\,0.012 (2 seeds)} \\
+\midrule
+\emph{Ref.:} fine-tuned ResNet-50 (23.5\,M) & \multicolumn{3}{l}{0.971\,$\pm$\,0.001 (2 seeds)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Writing a CNN from scratch}
+Table~\ref{tab:main} gives the main comparison.
+Both model versions show the same ordering: zero-shot and example images give weak networks, practice scores lift them, and the channel report lifts them furthest.
+GPT-6.2 starts higher (0.637 zero-shot, against chance for GPT-6), so the later steps add less.
+Every F run of both versions, and the Fable run, scored above the best of 100 matched random searches with the same number of evaluations; every GPT-6.2 D run, and two of three B runs, lay above the 95th percentile of its matched search.
+The F networks beat the same CNN trained on the same 782 practice images (0.734) but stay below training on the full training set (0.882).
+At $P{=}0.5$ the LLM-written networks, like the trained ones, have high sensitivity and low specificity on this test collection (GPT-6.2 F: 0.86 and 0.60), a calibration rather than a ranking problem.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{ladder_both.pdf}
+\caption{What the LLM needs (test AUROC, $n{=}618$). Circles: GPT-6 Astra chat runs; squares: GPT-6.2 Astra API runs (large marker: mean; bar: $\pm$1 SD; small markers: individual runs). Grey: matched random search with the same number of evaluations (median to 95th percentile, for the GPT-6.2 runs' evaluation counts; GPT-6's are similar). Both models follow the same order, zero-shot $<$ images $<$ practice scores $<$ channel report, with smaller steps for GPT-6.2. Lower rows: rivals without an LLM (Tables~\ref{tab:main} and~\ref{tab:rivals}); ``same CNN'' is the 5,569-parameter network the LLM writes, trained instead by gradient descent. Dotted lines carry the single-value rivals up to the LLM rows.}
+\label{fig:ladder}
+\end{figure}
+
+\noindent\textbf{What the LLM wrote.}
+The three GPT-6 F chats began from different first designs (brightness, opacity and texture mixtures, 0.59--0.63 practice AUROC).
+In each, after the first channel report, the LLM noticed that its own \emph{texture} channels (edge magnitude or local intensity range) were consistently higher on normal images, and rebuilt the readout around them with round-number negative weights; practice AUROC rose to 0.89--0.93 in the next pass.
+Run 3's final network reads a single channel (mean edge magnitude, weight $-1$ per grid cell, bias $+1.25$).
+The report therefore acts as a label-informed \emph{feature-selection} signal: the LLM designs a filter bank from domain knowledge, and the report tells it which of its own filters separate the classes.
+This is reasoning rather than training, but it is not data-free.
+One F chat with Claude Fable 5.2, using the identical prompt, reached 0.876 [0.850, 0.904] with better balance (specificity 0.73, against 0.40 for GPT-6 run 1), and converged on the same rule (capped edge energy in the central lung cells).
+
+\begin{table}[t]
+\centering
+\caption{Non-LLM rivals for F, given the same images and the same kind of channel statistics (test AUROC, $n{=}618$). Fixed banks use the conv1 geometry of the small CNN (256 features); readouts are fitted on the 782 practice images only; the selection rule uses no gradients.}
+\label{tab:rivals}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabular}{@{}llc@{}}
+\toprule
+Features & Readout & Test AUROC [95\% CI] \\
+\midrule
+Mean edge magnitude (one number) & none & 0.846 [0.813, 0.874] \\
+Random bank (3 seeds) & selection rule & 0.776--0.800 \\
+\textbf{Sobel/Gabor bank} & \textbf{selection rule} & \textbf{0.893 [0.865, 0.918]} \\
+Random bank (3 seeds) & logistic regression & 0.892--0.907 \\
+Sobel/Gabor bank & logistic regression & 0.913 [0.890, 0.935] \\
+\midrule
+\emph{LLM-designed filters, F} & \emph{LLM readout} & \emph{0.847 (GPT-6.2), 0.859 (GPT-6)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Non-LLM rivals given the same information}
+Table~\ref{tab:rivals} tests whether the LLM's design adds anything beyond choosing a sensible kind of feature.
+A single number, the image's mean edge magnitude, already reaches 0.846, about the level of the F networks; GPT-6 run 3, which reads one edge channel, scored 0.838.
+A textbook bank of edge filters read out by the same mechanical selection rule reached 0.893 with no LLM and no gradients, above every F run; random filters with that rule did not (0.776--0.800).
+The LLM's knowledge is real, in that it chose edge texture rather than random filters, but its iterative design did not improve on a fixed edge-filter bank.
+
+\begin{table}[t]
+\centering
+\caption{Last layers on frozen and fine-tuned ResNet-50 features (test AUROC). G is scored on the full test folder ($n{=}618$); E and H on the 312-image scoring half. GPT-6 chat runs used the original fine-tuned checkpoint; GPT-6.2 API runs used a retrained checkpoint (same seed and settings, not bit-identical).}
+\label{tab:resnet}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Last layer obtained by & GPT-6 (chat) & GPT-6.2 (API, 3 runs) & Features \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{G: frozen ImageNet ResNet-50, layer written from zeros} ($n{=}618$)} \\
+\textbf{LLM + feature report} & \textbf{0.902} [0.877, 0.922] & \textbf{0.903\,$\pm$\,0.007} & 26; 29--71 \\
+Selection rule (no LLM, no gradients) & \multicolumn{2}{c}{0.883 [0.853, 0.905]} & 32 \\
+Matched random layers (max of 100) & \multicolumn{2}{c}{0.787--0.800} & 2,048 \\
+Linear probe, 782 practice images & \multicolumn{2}{c}{0.928 [0.905, 0.946]} & all \\
+Linear probe, 4,424 training images & \multicolumn{2}{c}{0.947 [0.926, 0.963]} & 2,047$^{a}$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{E, H: fine-tuned ResNet-50, layer edited} ($n{=}312$)} \\
+Unedited & 0.954 & 0.965 & 2,048 \\
+Threshold moved (Youden) & 0.954 & 0.965 & 2,048 \\
+E\; LLM edit, scores only & 0.954 & 0.965\,$\pm$\,0.001 & 2,048 \\
+\textbf{H\; LLM edit, + feature report} & \textbf{0.976} [0.959, 0.990] & \textbf{0.978\,$\pm$\,0.004} & 49; 84--118 \\
+Re-trained on the 306 practice images & 0.985 [0.974, 0.995] & 0.982 & 2,048 \\
+\bottomrule
+\multicolumn{4}{@{}l}{$^{a}$One feature is zero on every training image.}\\
+\multicolumn{4}{@{}l}{GPT-6.2 runs. G: 0.899, 0.900, 0.911; E: 0.965, 0.966, 0.965; H: 0.977, 0.982, 0.974.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{resnet_both.pdf}
+\caption{Writing and editing a ResNet-50 last layer (test AUROC; values from Table~\ref{tab:resnet}). (a) Frozen ImageNet features, full test folder ($n{=}618$); grey bars: 95\% bootstrap intervals. (b) Fine-tuned network, 312-image scoring half; hollow diamonds are the non-LLM references for the checkpoint each set of runs started from (blue: original, orange: retrained). Squares: GPT-6.2 mean $\pm$1 SD with individual runs. With the feature report (H) every run improves on its unedited network, but re-training the layer on the same images does as well or better.}
+\label{fig:resnet}
+\end{figure}
+
+\subsection{Pretrained features: writing and editing a last layer}
+\noindent\textbf{G: writing a layer on frozen features.}
+The GPT-6 chat wrote a layer with 26 hand-picked features (weights $+4$, $-2$, $\pm1$, $\pm0.5$, $-0.25$) and reached 0.902; the three GPT-6.2 runs reached 0.903\,$\pm$\,0.007 with 29--71 features (Table~\ref{tab:resnet}, Fig.~\ref{fig:resnet}a).
+All four beat every matched random search (maximum 0.800), and the chat run beat the mechanical selection rule in a paired bootstrap ($+0.019$ [$+0.006$, $+0.032$]); every GPT-6.2 run also scored above it.
+A trained probe reached 0.947 on the training set and 0.928 on the 782 practice images alone: with 2,048 unnamed features the LLM can only shortlist a few dozen that separate on practice images, whereas training uses them jointly.
+
+\noindent\textbf{E, H: editing a fine-tuned network.}
+With scores only (E), the LLM could only move the operating point: in all four runs AUROC changed by at most 0.001, and moving the threshold alone gave similar balanced accuracy (GPT-6: 0.914 vs.\ 0.814 for the edit; GPT-6.2: 0.898 vs.\ 0.895--0.911).
+With the feature report (H), the GPT-6 chat replaced the trained layer with $\pm1$ votes on 49 features plus a bias of $-2$, and AUROC rose from 0.954 to 0.976; re-training the layer by logistic regression on the same 306 practice images reached 0.985.
+The original checkpoint was not kept; applied to the retrained checkpoint, the same edit still improved it ($0.965\to0.977$; paired difference $+0.011$ [$+0.005$, $+0.019$]).
+The three GPT-6.2 runs, each starting from that retrained checkpoint, wrote layers with 84--118 features and raised AUROC from 0.965 to 0.978\,$\pm$\,0.004 (0.977, 0.982, 0.974; Fig.~\ref{fig:resnet}b); re-training on the same images reached 0.982, which one run matched.
+
+\subsection{Shortcut check}
+On this collection, image size alone separates the classes: the original height scores 0.921 and the original width 0.952 on the test folder, and the share of black-bar padding 0.877 on the practice set but only 0.703 on the test folder.
+The F networks do not use the padding: scored on stretched images with no black bars, they keep their AUROC (0.877, 0.863, 0.842 for the GPT-6 runs; Fable 0.900).
+The trained CNN improves without padding (0.882 $\to$ 0.918), suggesting that gradient training does pick up the padding cue, which transfers poorly to the test folder.
+Mean edge strength, the LLM's main cue, also differs with image size, so part of every model's score on this collection may reflect acquisition rather than disease.
+
+% =====================================================================
+\section{Discussion and Conclusion}
+On a medical task with no written rules, an LLM can write a working classifier's weights by reasoning, and the result is reproducible across runs, model versions and a second LLM.
+With feedback on its own network it beats random search given the same budget, a mechanical selection rule on frozen features, and gradient training of the same CNN on the same 782 practice images, and it improves a fine-tuned ResNet-50 in all four H runs.
+It does not beat gradient training on the full training set, and, more tellingly, it does not beat a fixed edge-filter bank read out by a selection rule.
+The LLM's contribution here is a good choice of feature, not a better way of setting weights.
+Newer models need less feedback (GPT-6.2 starts far above chance), which narrows the gap that the reports close.
+A possible benefit, not tested here, is legibility: every weight comes with a stated reason, but we have not shown that these reasons predict the network's behaviour.
+
+\noindent\textbf{Relation to prior medical results.}
+Lindholz et al.~\cite{lindholz2026} report a knowledge-only \Astra{} network at AUROC 0.854 on PneumoniaMNIST, whereas our zero-shot condition is at 0.519 (GPT-6) and 0.637 (GPT-6.2).
+The settings differ: their prompt named the dataset but did not describe the images, whereas ours described the task, classes (normal vs.\ pneumonia in children aged one to five) and image preparation but never named the dataset or its source; their images are $28\times28$, ours $224\times224$ with padding; and they score the MedMNIST test split.
+They also note that exposure of public MedMNIST data during LLM training cannot be excluded, consistent with the critique that LLMs lean on familiar datasets~\cite{ahmed2026}.
+Varam et al.~\cite{varam2026} found that no LLM improved a well-trained EEG network; our edit H did improve a fine-tuned ResNet-50, but with a per-feature report and practice feedback drawn from the test collection, conditions their setting did not provide.
+
+\noindent\textbf{Limitations.}
+We used one dataset from one hospital, and image size is a strong cue in it.
+GPT-6 conditions other than F have one chat each; Fable ran one F chat.
+The GPT-6 chat loop was run by hand, the API loop by script, and the API history is shortened in G and H.
+E and H take practice feedback from half of the test folder, and the API runs of E and H use a retrained checkpoint.
+The LLMs' own compute is not measured beyond token counts.
+Future work will add an external test collection, normalise acquisition size before any feedback, and test whether the LLM's stated reasons predict its networks' behaviour.
+
+% =====================================================================
+\section*{Use of AI tools}
+\Astra{}, GPT-6.2 Astra and Claude Fable 5.2 are the systems under study; every prompt, transcript, weight file and practice log is in the repository~\cite{repo}.
+Claude (Anthropic) was used as a coding and writing assistant: it wrote pipeline extensions (practice runner, API runner, channel and feature reports, static checks, rival methods and figures) and drafted this manuscript from the authors' results.
+The authors ran every experiment, checked the transcripts against the rules, verified every number against the result files, and take full responsibility for the content.
+
+\begin{credits}
+\subsubsection{\ackname}
+This work began as a course project in CSBP711 at United Arab Emirates University.
+
+\subsubsection{\discintname}
+The authors have no competing interests to declare that are relevant to the content of this article.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\end{document}

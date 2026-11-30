@@ -1,0 +1,38 @@
+{
+  "condition": "A",
+  "run": 1,
+  "model_requested": "gpt-6.2-astra",
+  "model_reported": [
+    "gpt-6.2-astra"
+  ],
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenAI Responses API, full history resent each turn"
+  },
+  "images_attached": [],
+  "practice_passes": 0,
+  "finished": true,
+  "wall_seconds": 258.0,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "gpt-6.2-astra",
+      "seconds": 241.5,
+      "input_tokens": 1139,
+      "output_tokens": 8096,
+      "reasoning_tokens": 4912
+    }
+  ],
+  "tokens": {
+    "input": 1139,
+    "output": 8096,
+    "reasoning": 4912
+  },
+  "scoring_output": [
+    "[written:astra-zeroshot-api_r1] TEST n=618  AUROC 0.6016  accuracy 0.6133  sensitivity 0.9742  specificity 0.0087  -> results/written__astra-zeroshot-api_r1.json"
+  ],
+  "scoring_ok": true
+}

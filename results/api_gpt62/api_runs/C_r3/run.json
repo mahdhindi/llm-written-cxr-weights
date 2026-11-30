@@ -1,0 +1,56 @@
+{
+  "condition": "C",
+  "run": 3,
+  "model_requested": "gpt-6.2-astra",
+  "model_reported": [
+    "gpt-6.2-astra"
+  ],
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenAI Responses API, full history resent each turn"
+  },
+  "images_attached": [
+    "example_01_PNEUMONIA.png",
+    "example_02_NORMAL.png",
+    "example_03_PNEUMONIA.png",
+    "example_04_NORMAL.png",
+    "example_05_NORMAL.png",
+    "example_06_PNEUMONIA.png",
+    "example_07_PNEUMONIA.png",
+    "example_08_NORMAL.png",
+    "example_09_PNEUMONIA.png",
+    "example_10_PNEUMONIA.png",
+    "example_11_NORMAL.png",
+    "example_12_NORMAL.png",
+    "example_13_NORMAL.png",
+    "example_14_NORMAL.png",
+    "example_15_PNEUMONIA.png",
+    "example_16_PNEUMONIA.png",
+    "examples_contact_sheet.png"
+  ],
+  "practice_passes": 0,
+  "finished": true,
+  "wall_seconds": 274.8,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "gpt-6.2-astra",
+      "seconds": 258.8,
+      "input_tokens": 3332,
+      "output_tokens": 8660,
+      "reasoning_tokens": 5623
+    }
+  ],
+  "tokens": {
+    "input": 3332,
+    "output": 8660,
+    "reasoning": 5623
+  },
+  "scoring_output": [
+    "[written:astra-examples-api_r3] TEST n=618  AUROC 0.7018  accuracy 0.4984  sensitivity 0.2093  specificity 0.9827  -> results/written__astra-examples-api_r3.json"
+  ],
+  "scoring_ok": true
+}

@@ -1,0 +1,142 @@
+{
+  "condition": "H",
+  "run": 3,
+  "model_requested": "gpt-6.2-astra",
+  "model_reported": [
+    "gpt-6.2-astra"
+  ],
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenAI Responses API, full history resent each turn"
+  },
+  "images_attached": [],
+  "practice_passes": 13,
+  "finished": true,
+  "wall_seconds": 646.1,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "gpt-6.2-astra",
+      "seconds": 43.4,
+      "input_tokens": 84861,
+      "output_tokens": 1144,
+      "reasoning_tokens": 648
+    },
+    {
+      "turn": 1,
+      "model": "gpt-6.2-astra",
+      "seconds": 37.1,
+      "input_tokens": 153545,
+      "output_tokens": 1184,
+      "reasoning_tokens": 675
+    },
+    {
+      "turn": 2,
+      "model": "gpt-6.2-astra",
+      "seconds": 42.3,
+      "input_tokens": 154583,
+      "output_tokens": 1320,
+      "reasoning_tokens": 744
+    },
+    {
+      "turn": 3,
+      "model": "gpt-6.2-astra",
+      "seconds": 30.2,
+      "input_tokens": 155688,
+      "output_tokens": 1075,
+      "reasoning_tokens": 496
+    },
+    {
+      "turn": 4,
+      "model": "gpt-6.2-astra",
+      "seconds": 52.7,
+      "input_tokens": 156796,
+      "output_tokens": 1650,
+      "reasoning_tokens": 950
+    },
+    {
+      "turn": 5,
+      "model": "gpt-6.2-astra",
+      "seconds": 31.3,
+      "input_tokens": 158025,
+      "output_tokens": 1291,
+      "reasoning_tokens": 619
+    },
+    {
+      "turn": 6,
+      "model": "gpt-6.2-astra",
+      "seconds": 51.8,
+      "input_tokens": 159226,
+      "output_tokens": 1782,
+      "reasoning_tokens": 1216
+    },
+    {
+      "turn": 7,
+      "model": "gpt-6.2-astra",
+      "seconds": 32.5,
+      "input_tokens": 160321,
+      "output_tokens": 1180,
+      "reasoning_tokens": 535
+    },
+    {
+      "turn": 8,
+      "model": "gpt-6.2-astra",
+      "seconds": 60.1,
+      "input_tokens": 161494,
+      "output_tokens": 2236,
+      "reasoning_tokens": 1538
+    },
+    {
+      "turn": 9,
+      "model": "gpt-6.2-astra",
+      "seconds": 49.3,
+      "input_tokens": 162721,
+      "output_tokens": 1742,
+      "reasoning_tokens": 1080
+    },
+    {
+      "turn": 10,
+      "model": "gpt-6.2-astra",
+      "seconds": 42.6,
+      "input_tokens": 163912,
+      "output_tokens": 1683,
+      "reasoning_tokens": 965
+    },
+    {
+      "turn": 11,
+      "model": "gpt-6.2-astra",
+      "seconds": 36.1,
+      "input_tokens": 165159,
+      "output_tokens": 1462,
+      "reasoning_tokens": 783
+    },
+    {
+      "turn": 12,
+      "model": "gpt-6.2-astra",
+      "seconds": 22.3,
+      "input_tokens": 166367,
+      "output_tokens": 954,
+      "reasoning_tokens": 375
+    },
+    {
+      "turn": 13,
+      "model": "gpt-6.2-astra",
+      "seconds": 27.6,
+      "input_tokens": 167475,
+      "output_tokens": 1287,
+      "reasoning_tokens": 58
+    }
+  ],
+  "tokens": {
+    "input": 2170173,
+    "output": 19990,
+    "reasoning": 10682
+  },
+  "scoring_output": [
+    "# Condition H_api_r3: LLM edit of the trained ResNet-50's final layer (scoring half of the official test folder (patients not in the practice half), n = 312; size-matched pairs within it: 72 images)\n\n| Model | How | Test AUROC [95% CI] | Accuracy | Sensitivity | Specificity | Balanced acc. | Size-matched AUROC |\n|---|---|---|---|---|---|---|---|\n| ResNet-50, trained (unedited) | gradient descent, A1 protocol, seed 42 | 0.965 [0.942, 0.983] | 0.763 | 0.995 | 0.354 | 0.674 | 0.910 |\n| ResNet-50 + threshold moved on practice set | rival: one number changed (threshold 0.999, Youden on the 306 practice images) | 0.965 [0.942, 0.983] | 0.904 | 0.920 | 0.876 | 0.898 | 0.910 |\n| ResNet-50 edited by Astra-API | no gradients; 2048 of 2,048 weights changed, bias +0.018 -> -9.500 | 0.974 [0.951, 0.990] | 0.926 | 0.930 | 0.920 | 0.925 | 0.921 |\n| Last layer re-trained on the practice images | rival: logistic regression on the same 306 practice images (C=1.0 by 5-fold CV); gradient-based | 0.982 [0.966, 0.994] | 0.955 | 0.970 | 0.929 | 0.950 | 0.927 |"
+  ],
+  "scoring_ok": true
+}

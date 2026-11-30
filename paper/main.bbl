@@ -1,0 +1,72 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{ahmed2026}
+Ahmed, N.S.: Can an {LLM} actually reason and program about neural network's
+  weights or is it just memorization on steroids? {E}xploring ``weight-space
+  programming''. arXiv preprint arXiv:2611.08070 (2026)
+
+\bibitem{bergstra2012}
+Bergstra, J., Bengio, Y.: Random search for hyper-parameter optimization.
+  Journal of Machine Learning Research  \textbf{13},  281--305 (2012)
+
+\bibitem{ha2017}
+Ha, D., Dai, A.M., Le, Q.V.: Hypernetworks. In: International Conference on
+  Learning Representations (ICLR) (2017), arXiv:1609.09106,
+  \url{https://arxiv.org/abs/1609.09106}
+
+\bibitem{he2016}
+He, K., Zhang, X., Ren, S., Sun, J.: Deep residual learning for image
+  recognition. In: IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR). pp. 770--778 (2016)
+
+\bibitem{repo}
+Hindi, M., AlHassani, K., AlKaabi, A.: Code, prompts, transcripts and results
+  for {LLM}-written classifier weights.
+  \url{https://github.com/mahdhindi/llm-written-cxr-weights} (2026)
+
+\bibitem{kermany2018}
+Kermany, D.S., Goldbaum, M., Cai, W., et~al.: Identifying medical diagnoses and
+  treatable diseases by image-based deep learning. Cell  \textbf{172}(5),
+  1122--1131 (2018)
+
+\bibitem{lindholz2026}
+Lindholz, M., Ruppel, R., Milnik, A., Halskov, S., Eminovic, S., Hamm, C.A.,
+  Schmidt, R., Knupfer, A., Hutter, J., M{\"u}ller, J.P., Dominguez~Aleixo, C.,
+  Nawabi, J., Vogel-Claussen, J., Penzkofer, T.: Weight-space programming for
+  medical imaging: Do we still need training data? arXiv preprint
+  arXiv:2611.12066 (2026)
+
+\bibitem{liu2026}
+Liu, Z., Yang, X.: Computation, not weight access: Large language models as
+  auditors of clinical prediction networks. arXiv preprint arXiv:2611.07847
+  (2026)
+
+\bibitem{nusrat2026}
+Nusrat, H., Nusrat, O.: Weight-space programming for auditing clinical decision
+  networks. arXiv preprint arXiv:2611.05341 (2026)
+
+\bibitem{romeraparedes2024}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.: Mathematical
+  discoveries from program search with large language models. Nature
+  \textbf{625},  468--475 (2024)
+
+\bibitem{singh2024}
+Singh, S., Kumar, M., Kumar, A., Verma, B.K., Abhishek, K., Selvarajan, S.:
+  Efficient pneumonia detection using vision transformers on chest {X}-rays.
+  Scientific Reports  \textbf{14}, ~2487 (2024)
+
+\bibitem{takehi2026}
+Takehi, R., Teoh, J., Zhang, A., Khattab, O.: Sparks of weight-space
+  programming: {LLMs} can natively read \& write neural network weights. MIT
+  CSAIL blog post (not peer-reviewed),
+  \url{https://rikiyat.github.io/blog/weight-space-programming/} (2026),
+  accessed November 2026
+
+\bibitem{varam2026}
+Varam, D., Aminosharieh~Najafi, T., Atienza, D.: Mixed signals: Weight-space
+  programming for {EEG} and {ECG}. arXiv preprint arXiv:2611.13758 (2026)
+
+\end{thebibliography}

@@ -1,0 +1,73 @@
+{
+  "edit_file": "api_runs/H_r3/final.py",
+  "llm": "Astra-API",
+  "pool": "test_half",
+  "n_practice": 306,
+  "n_scoring": 312,
+  "checkpoint": "runs/resnet50__abl-none__frac-1__seed-42/best.pt",
+  "practice_passes": 13,
+  "weights_changed": 2048,
+  "n_size_matched": 72,
+  "rows": [
+    {
+      "model": "ResNet-50, trained (unedited)",
+      "how": "gradient descent, A1 protocol, seed 42",
+      "threshold": 0.5,
+      "auroc": 0.9652688219860364,
+      "auroc_ci": [
+        0.9415141088274933,
+        0.9829712711196397
+      ],
+      "accuracy": 0.7628205128205128,
+      "sensitivity": 0.9949748743718593,
+      "specificity": 0.35398230088495575,
+      "balanced_accuracy": 0.6744785876284075,
+      "auroc_size_matched": 0.9104938271604938
+    },
+    {
+      "model": "ResNet-50 + threshold moved on practice set",
+      "how": "rival: one number changed (threshold 0.999, Youden on the 306 practice images)",
+      "threshold": 0.9988865256309509,
+      "auroc": 0.9652688219860364,
+      "auroc_ci": [
+        0.9415141088274933,
+        0.9829712711196397
+      ],
+      "accuracy": 0.9038461538461539,
+      "sensitivity": 0.9195979899497487,
+      "specificity": 0.8761061946902655,
+      "balanced_accuracy": 0.8978520923200071,
+      "auroc_size_matched": 0.9104938271604938
+    },
+    {
+      "model": "ResNet-50 edited by Astra-API",
+      "how": "no gradients; 2048 of 2,048 weights changed, bias +0.018 -> -9.500",
+      "threshold": 0.5,
+      "auroc": 0.9739404989549518,
+      "auroc_ci": [
+        0.9511603512754144,
+        0.9897875650975536
+      ],
+      "accuracy": 0.9262820512820513,
+      "sensitivity": 0.9296482412060302,
+      "specificity": 0.9203539823008849,
+      "balanced_accuracy": 0.9250011117534576,
+      "auroc_size_matched": 0.9205246913580247
+    },
+    {
+      "model": "Last layer re-trained on the practice images",
+      "how": "rival: logistic regression on the same 306 practice images (C=1.0 by 5-fold CV); gradient-based",
+      "threshold": 0.5,
+      "auroc": 0.9822564148174501,
+      "auroc_ci": [
+        0.9656868617288275,
+        0.9941679134637793
+      ],
+      "accuracy": 0.9551282051282052,
+      "sensitivity": 0.9698492462311558,
+      "specificity": 0.9292035398230089,
+      "balanced_accuracy": 0.9495263930270823,
+      "auroc_size_matched": 0.9266975308641975
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "condition": "E",
+  "run": 3,
+  "model_requested": "gpt-6.2-astra",
+  "model_reported": [
+    "gpt-6.2-astra"
+  ],
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenAI Responses API, full history resent each turn"
+  },
+  "images_attached": [],
+  "practice_passes": 5,
+  "finished": true,
+  "wall_seconds": 182.5,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "gpt-6.2-astra",
+      "seconds": 12.7,
+      "input_tokens": 19863,
+      "output_tokens": 304,
+      "reasoning_tokens": 126
+    },
+    {
+      "turn": 1,
+      "model": "gpt-6.2-astra",
+      "seconds": 41.0,
+      "input_tokens": 23525,
+      "output_tokens": 1278,
+      "reasoning_tokens": 944
+    },
+    {
+      "turn": 2,
+      "model": "gpt-6.2-astra",
+      "seconds": 36.7,
+      "input_tokens": 27343,
+      "output_tokens": 1040,
+      "reasoning_tokens": 801
+    },
+    {
+      "turn": 3,
+      "model": "gpt-6.2-astra",
+      "seconds": 23.4,
+      "input_tokens": 31066,
+      "output_tokens": 696,
+      "reasoning_tokens": 472
+    },
+    {
+      "turn": 4,
+      "model": "gpt-6.2-astra",
+      "seconds": 18.9,
+      "input_tokens": 34773,
+      "output_tokens": 611,
+      "reasoning_tokens": 371
+    },
+    {
+      "turn": 5,
+      "model": "gpt-6.2-astra",
+      "seconds": 11.0,
+      "input_tokens": 38496,
+      "output_tokens": 641,
+      "reasoning_tokens": 96
+    }
+  ],
+  "tokens": {
+    "input": 175066,
+    "output": 4570,
+    "reasoning": 2810
+  },
+  "scoring_output": [
+    "# Condition E_api_r3: LLM edit of the trained ResNet-50's final layer (scoring half of the official test folder (patients not in the practice half), n = 312; size-matched pairs within it: 72 images)\n\n| Model | How | Test AUROC [95% CI] | Accuracy | Sensitivity | Specificity | Balanced acc. | Size-matched AUROC |\n|---|---|---|---|---|---|---|---|\n| ResNet-50, trained (unedited) | gradient descent, A1 protocol, seed 42 | 0.965 [0.942, 0.983] | 0.763 | 0.995 | 0.354 | 0.674 | 0.910 |\n| ResNet-50 + threshold moved on practice set | rival: one number changed (threshold 0.999, Youden on the 306 practice images) | 0.965 [0.942, 0.983] | 0.904 | 0.920 | 0.876 | 0.898 | 0.910 |\n| ResNet-50 edited by Astra-API | no gradients; 924 of 2,048 weights changed, bias +0.018 -> -6.890 | 0.965 [0.942, 0.983] | 0.907 | 0.940 | 0.850 | 0.895 | 0.907 |"
+  ],
+  "scoring_ok": true
+}

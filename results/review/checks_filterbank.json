@@ -1,0 +1,85 @@
+{
+  "resize": "pad",
+  "rows": [
+    {
+      "bank": "Sobel/Gabor bank",
+      "readout": "selection rule (top-64 of 256, no gradients)",
+      "practice_auroc": 0.9623437725992665,
+      "test_auroc": 0.8932402653332886,
+      "test_ci": [
+        0.8654028738589187,
+        0.9180545326379949
+      ]
+    },
+    {
+      "bank": "Sobel/Gabor bank",
+      "readout": "logistic regression on 782 practice images (C=10.0, 5-fold CV)",
+      "practice_auroc": 0.9923722437561707,
+      "test_auroc": 0.9131402619774713,
+      "test_ci": [
+        0.8896498081899803,
+        0.9345172418423544
+      ]
+    },
+    {
+      "bank": "random bank (seed 0)",
+      "readout": "selection rule (top-4 of 256, no gradients)",
+      "practice_auroc": 0.9450811233909322,
+      "test_auroc": 0.8004071725001959,
+      "test_ci": [
+        0.7617644984323052,
+        0.8338116440959042
+      ]
+    },
+    {
+      "bank": "random bank (seed 0)",
+      "readout": "logistic regression on 782 practice images (C=1.0, 5-fold CV)",
+      "practice_auroc": 0.9908373404761035,
+      "test_auroc": 0.8919091244672639,
+      "test_ci": [
+        0.8633836960894054,
+        0.9187217659979019
+      ]
+    },
+    {
+      "bank": "random bank (seed 1)",
+      "readout": "selection rule (top-256 of 256, no gradients)",
+      "practice_auroc": 0.9254787854037453,
+      "test_auroc": 0.7875208340324619,
+      "test_ci": [
+        0.7484082201221742,
+        0.8232563351703976
+      ]
+    },
+    {
+      "bank": "random bank (seed 1)",
+      "readout": "logistic regression on 782 practice images (C=1.0, 5-fold CV)",
+      "practice_auroc": 0.9950356986141078,
+      "test_auroc": 0.9066076042820229,
+      "test_ci": [
+        0.879077995440524,
+        0.9335785116543187
+      ]
+    },
+    {
+      "bank": "random bank (seed 2)",
+      "readout": "selection rule (top-4 of 256, no gradients)",
+      "practice_auroc": 0.9292393033683011,
+      "test_auroc": 0.7755517522959382,
+      "test_ci": [
+        0.7336964577497664,
+        0.8110008542840731
+      ]
+    },
+    {
+      "bank": "random bank (seed 2)",
+      "readout": "logistic regression on 782 practice images (C=0.01, 5-fold CV)",
+      "practice_auroc": 0.9868432552016676,
+      "test_auroc": 0.8993478528362249,
+      "test_ci": [
+        0.871435552692759,
+        0.9257343265133138
+      ]
+    }
+  ]
+}

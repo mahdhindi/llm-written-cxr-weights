@@ -1,0 +1,38 @@
+[
+  {
+    "weights": "astra/practice_F1/weights_diag_final.py",
+    "padded": 0.8755551081132477,
+    "stretched": 0.8769309932100631,
+    "stretched_ci": [
+      0.8478972121578099,
+      0.9022557877863662
+    ]
+  },
+  {
+    "weights": "astra/practice_F2/weights_diag_final.py",
+    "padded": 0.8650290278197255,
+    "stretched": 0.8634517936843519,
+    "stretched_ci": [
+      0.8320204132806,
+      0.8908365033299698
+    ]
+  },
+  {
+    "weights": "astra/practice_F3/weights_diag_final.py",
+    "padded": 0.8376231864603958,
+    "stretched": 0.8420976095394699,
+    "stretched_ci": [
+      0.8091218855963438,
+      0.8702273031802027
+    ]
+  },
+  {
+    "weights": "fable/practice_F1/weights_diag_final.py",
+    "padded": 0.8762150855174112,
+    "stretched": 0.8996163182209694,
+    "stretched_ci": [
+      0.874879377708989,
+      0.9220111931100952
+    ]
+  }
+]

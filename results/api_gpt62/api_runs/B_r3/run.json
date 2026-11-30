@@ -1,0 +1,134 @@
+{
+  "condition": "B",
+  "run": 3,
+  "model_requested": "gpt-6.2-astra",
+  "model_reported": [
+    "gpt-6.2-astra"
+  ],
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenAI Responses API, full history resent each turn"
+  },
+  "images_attached": [],
+  "practice_passes": 12,
+  "finished": true,
+  "wall_seconds": 2517.5,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "gpt-6.2-astra",
+      "seconds": 142.7,
+      "input_tokens": 1434,
+      "output_tokens": 5015,
+      "reasoning_tokens": 3624
+    },
+    {
+      "turn": 1,
+      "model": "gpt-6.2-astra",
+      "seconds": 73.0,
+      "input_tokens": 5957,
+      "output_tokens": 2844,
+      "reasoning_tokens": 1326
+    },
+    {
+      "turn": 2,
+      "model": "gpt-6.2-astra",
+      "seconds": 56.5,
+      "input_tokens": 10607,
+      "output_tokens": 2706,
+      "reasoning_tokens": 979
+    },
+    {
+      "turn": 3,
+      "model": "gpt-6.2-astra",
+      "seconds": 64.5,
+      "input_tokens": 15466,
+      "output_tokens": 2765,
+      "reasoning_tokens": 1108
+    },
+    {
+      "turn": 4,
+      "model": "gpt-6.2-astra",
+      "seconds": 36.7,
+      "input_tokens": 20255,
+      "output_tokens": 2173,
+      "reasoning_tokens": 288
+    },
+    {
+      "turn": 5,
+      "model": "gpt-6.2-astra",
+      "seconds": 52.6,
+      "input_tokens": 25272,
+      "output_tokens": 2560,
+      "reasoning_tokens": 627
+    },
+    {
+      "turn": 6,
+      "model": "gpt-6.2-astra",
+      "seconds": 83.2,
+      "input_tokens": 30337,
+      "output_tokens": 3382,
+      "reasoning_tokens": 1382
+    },
+    {
+      "turn": 7,
+      "model": "gpt-6.2-astra",
+      "seconds": 86.0,
+      "input_tokens": 35469,
+      "output_tokens": 4064,
+      "reasoning_tokens": 1528
+    },
+    {
+      "turn": 8,
+      "model": "gpt-6.2-astra",
+      "seconds": 78.4,
+      "input_tokens": 41137,
+      "output_tokens": 3746,
+      "reasoning_tokens": 1226
+    },
+    {
+      "turn": 9,
+      "model": "gpt-6.2-astra",
+      "seconds": 100.9,
+      "input_tokens": 46789,
+      "output_tokens": 4647,
+      "reasoning_tokens": 1977
+    },
+    {
+      "turn": 10,
+      "model": "gpt-6.2-astra",
+      "seconds": 69.9,
+      "input_tokens": 52591,
+      "output_tokens": 3668,
+      "reasoning_tokens": 1034
+    },
+    {
+      "turn": 11,
+      "model": "gpt-6.2-astra",
+      "seconds": 101.4,
+      "input_tokens": 58357,
+      "output_tokens": 4672,
+      "reasoning_tokens": 2033
+    },
+    {
+      "turn": 12,
+      "model": "gpt-6.2-astra",
+      "seconds": 100.0,
+      "input_tokens": 64128,
+      "output_tokens": 4833,
+      "reasoning_tokens": 1410
+    }
+  ],
+  "tokens": {
+    "input": 407799,
+    "output": 47075,
+    "reasoning": 18542
+  },
+  "scoring_output": [
+    "[written:astra-practice-api_r3] TEST n=618  AUROC 0.7972  accuracy 0.7217  sensitivity 0.8269  specificity 0.5455  -> results/written__astra-practice-api_r3.json"
+  ],
+  "scoring_ok": true
+}

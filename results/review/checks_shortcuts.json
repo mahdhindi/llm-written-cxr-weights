@@ -1,0 +1,137 @@
+{
+  "stretch_cache": true,
+  "rows": [
+    {
+      "set": "practice set (n=782)",
+      "feature": "original height (px)",
+      "auroc": 0.07260692377719356,
+      "auroc_ci": [
+        0.05460270477220682,
+        0.09036958311439913
+      ],
+      "direction": "higher on normal",
+      "separation": 0.9273930762228064
+    },
+    {
+      "set": "practice set (n=782)",
+      "feature": "original width (px)",
+      "auroc": 0.10962930821783777,
+      "auroc_ci": [
+        0.08617494861315848,
+        0.13184837293049975
+      ],
+      "direction": "higher on normal",
+      "separation": 0.8903706917821622
+    },
+    {
+      "set": "practice set (n=782)",
+      "feature": "aspect ratio (width / height)",
+      "auroc": 0.8766686234972817,
+      "auroc_ci": [
+        0.8510149384880478,
+        0.9000600279976302
+      ],
+      "direction": "higher on pneumonia",
+      "separation": 0.8766686234972817
+    },
+    {
+      "set": "practice set (n=782)",
+      "feature": "padding fraction (black-bar share of the square)",
+      "auroc": 0.8768047508444149,
+      "auroc_ci": [
+        0.8512970672910847,
+        0.9001081501552423
+      ],
+      "direction": "higher on pneumonia",
+      "separation": 0.8768047508444149
+    },
+    {
+      "set": "practice set (n=782)",
+      "feature": "mean brightness",
+      "auroc": 0.4789555629291202,
+      "auroc_ci": [
+        0.43848371185246204,
+        0.5196072436028165
+      ],
+      "direction": "higher on normal",
+      "separation": 0.5210444370708798
+    },
+    {
+      "set": "practice set (n=782)",
+      "feature": "mean edge strength (Sobel magnitude)",
+      "auroc": 0.10949743485030244,
+      "auroc_ci": [
+        0.08664671489822962,
+        0.13281601206107788
+      ],
+      "direction": "higher on normal",
+      "separation": 0.8905025651496976
+    },
+    {
+      "set": "test folder (n=618)",
+      "feature": "original height (px)",
+      "auroc": 0.078559683210846,
+      "auroc_ci": [
+        0.05903165123774132,
+        0.10095617029282004
+      ],
+      "direction": "higher on normal",
+      "separation": 0.9214403167891541
+    },
+    {
+      "set": "test folder (n=618)",
+      "feature": "original width (px)",
+      "auroc": 0.04764701276329182,
+      "auroc_ci": [
+        0.03353282927396655,
+        0.06358717835314523
+      ],
+      "direction": "higher on normal",
+      "separation": 0.9523529872367081
+    },
+    {
+      "set": "test folder (n=618)",
+      "feature": "aspect ratio (width / height)",
+      "auroc": 0.7027081445686096,
+      "auroc_ci": [
+        0.658051986499133,
+        0.7443069251329777
+      ],
+      "direction": "higher on pneumonia",
+      "separation": 0.7027081445686096
+    },
+    {
+      "set": "test folder (n=618)",
+      "feature": "padding fraction (black-bar share of the square)",
+      "auroc": 0.7026410282224236,
+      "auroc_ci": [
+        0.6580049671390206,
+        0.7442255291562583
+      ],
+      "direction": "higher on pneumonia",
+      "separation": 0.7026410282224236
+    },
+    {
+      "set": "test folder (n=618)",
+      "feature": "mean brightness",
+      "auroc": 0.4266586127051243,
+      "auroc_ci": [
+        0.3794406596008153,
+        0.4720802693396553
+      ],
+      "direction": "higher on normal",
+      "separation": 0.5733413872948757
+    },
+    {
+      "set": "test folder (n=618)",
+      "feature": "mean edge strength (Sobel magnitude)",
+      "auroc": 0.1543116659395729,
+      "auroc_ci": [
+        0.12614020561510234,
+        0.18684478447762734
+      ],
+      "direction": "higher on normal",
+      "separation": 0.8456883340604271
+    }
+  ]
+}

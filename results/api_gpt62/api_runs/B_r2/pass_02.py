@@ -1,0 +1,151 @@
+# weights_zeroshot.py
+import numpy as np
+import math
+
+
+def make_weights():
+    """Return the six hand-designed WrittenCNN parameter arrays."""
+    w1 = np.zeros((16, 1, 5, 5), dtype=np.float32)
+    b1 = np.zeros(16, dtype=np.float32)
+    w2 = np.zeros((32, 16, 3, 3), dtype=np.float32)
+    b2 = np.zeros(32, dtype=np.float32)
+    fc = np.zeros((32, 4, 4), dtype=np.float32)
+
+    y, x = np.mgrid[-2:3, -2:3]
+    rr = x*x + y*y
+
+    def unit_sum(a):
+        return a / a.sum()
+
+    def balanced(a):
+        a = a - a.mean()
+        return a / np.maximum(a, 0.0).sum()
+
+    def gauss(s):
+        return unit_sum(np.exp(-rr / (2.0*s*s)))
+
+    smooth = gauss(1.15)
+    w1[0, 0] = smooth
+    w1[1, 0] = -smooth
+    b1[1] = 1.0
+
+    for k in range(4):
+        a = k * math.pi / 4.0
+        u = x*math.cos(a) + y*math.sin(a)
+        v = -x*math.sin(a) + y*math.cos(a)
+        along = np.exp(-0.5*(u/1.65)**2)
+        bar = unit_sum(along * np.exp(-0.5*(v/0.62)**2))
+        flank = unit_sum(along * (
+            np.exp(-0.5*((v-1.65)/0.72)**2) +
+            np.exp(-0.5*((v+1.65)/0.72)**2)
+        ))
+        ridge = balanced(bar - flank)
+        w1[2+k, 0] = ridge
+        w1[6+k, 0] = -ridge
+
+    spot = balanced(gauss(0.78) - gauss(1.72))
+    w1[10, 0] = spot
+    w1[11, 0] = -spot
+    dx = balanced(x * gauss(1.16))
+    dy = balanced(y * gauss(1.16))
+    for k, filt in enumerate((dx, -dx, dy, -dy)):
+        w1[12+k, 0] = filt
+
+    avg = np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]],
+                   dtype=np.float32) / 16.0
+
+    for k, threshold in enumerate((0.55, 0.35, 0.095, 0.025)):
+        w2[k, 0] = -0.30 * avg
+        w2[k, 1] = 0.70 * avg
+        b2[k] = threshold - 0.70
+
+    for k, threshold in ((4, 0.40), (5, 0.66)):
+        w2[k, 1] = -avg
+        b2[k] = 1.0 - threshold
+
+    for k, threshold in ((6, 0.67), (7, 0.87)):
+        w2[k, 0] = avg
+        b2[k] = -threshold
+
+    surround = np.full((3, 3), -0.125, dtype=np.float32)
+    surround[1, 1] = 1.0
+    for k, sign in ((8, 1.0), (9, -1.0)):
+        w2[k, 0] = 0.5 * sign * surround
+        w2[k, 1] = -0.5 * sign * surround
+        for j in (10, 11):
+            w2[k, j] = -0.14 * avg
+        for j in (12, 13, 14, 15):
+            w2[k, j] = -0.075 * avg
+        b2[k] = -0.009
+
+    steps = ((0, 1), (1, 1), (1, 0), (1, -1))
+    for group in range(2):
+        start = 2 + 4*group
+        for j, (di, dj) in enumerate(steps):
+            k = 10 + 4*group + j
+            line = np.zeros((3, 3), dtype=np.float32)
+            line[1, 1] = 0.50
+            line[1+di, 1+dj] = 0.25
+            line[1-di, 1-dj] = 0.25
+            w2[k, start+j] = line
+            w2[k, start+(j+2) % 4] = -0.65 * line
+            b2[k] = -0.012
+
+    # All four see the same T before thresholding, so their hinges
+    # also share the same maximizing location in the pooling window.
+    # T = .8 * neighborhood mean of local maxima + .2 * mean of minima.
+    for k, threshold in enumerate((0.36, 0.96, 0.08, 0.36), start=18):
+        w2[k, 0] = 0.80 * avg
+        w2[k, 1] = -0.20 * avg
+        b2[k] = 0.20 - threshold
+
+    lung = np.array([
+        [0.00, 0.01, 0.01, 0.00],
+        [0.04, 0.21, 0.21, 0.04],
+        [0.05, 0.19, 0.17, 0.05],
+        [0.00, 0.01, 0.01, 0.00],
+    ], dtype=np.float32)
+    reference = np.array([
+        [0.025, 0.065, 0.065, 0.025],
+        [0.035, 0.115, 0.115, 0.035],
+        [0.035, 0.115, 0.115, 0.035],
+        [0.030, 0.080, 0.080, 0.030],
+    ], dtype=np.float32)
+
+    fc[0] = (-5.8 / 0.20) * lung
+    fc[1] = -fc[0]
+    fc[2] = (5.8 / 0.070) * lung
+    fc[3] = -fc[2]
+    fc[4] = (4.8 / 0.26) * lung
+    fc[5] = -fc[4]
+    fc[6] = (-1.0 / 0.20) * reference
+    fc[7] = -fc[6]
+
+    fc[8] = 13.0 * lung
+    fc[9] = 6.0 * lung
+    for j, scale in enumerate((5.0, 3.5, 0.0, 3.5)):
+        fc[10+j] = -scale * lung
+        fc[14+j] = -0.4 * scale * lung
+
+    tissue_reference = np.array([
+        [0.015, 0.155, 0.155, 0.015],
+        [0.020, 0.035, 0.035, 0.020],
+        [0.020, 0.035, 0.035, 0.020],
+        [0.025, 0.195, 0.195, 0.025],
+    ], dtype=np.float32)
+    # R(T) = clip(T-.36, 0, .60) - .30 * clip((T-.08)/.28, 0, 1)
+    # Subtract 12 * spatially averaged R(T) from the logit.
+    fc[18] = -12.0 * tissue_reference
+    fc[19] = -fc[18]
+    fc[20] = (12.0 * 0.30 / 0.28) * tissue_reference
+    fc[21] = -fc[20]
+
+    bias = 0.35 + 5.8*0.42 - 4.8*0.45 + 1.0*0.35 - 1.0
+    return {
+        "conv1.weight": w1,
+        "conv1.bias": b1,
+        "conv2.weight": w2,
+        "conv2.bias": b2,
+        "fc.weight": fc.reshape(1, 512),
+        "fc.bias": np.array([bias], dtype=np.float32),
+    }
