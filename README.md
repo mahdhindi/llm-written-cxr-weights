@@ -50,7 +50,7 @@ export PYTHONPATH=src
 python scripts/download_data.py kaggle          # or: export RAW=/path/to/chest_xray
 ```
 
-The first pipeline call builds the patient-grouped split and the 224 × 224 image cache (duplicates removed; the official test folder, 618 unique images, is used only for scoring).
+The first pipeline call builds the patient-grouped split and the 224 × 224 image cache (duplicates removed). The official test folder (618 unique images) is never used for training or for any practice feedback, with one stated exception: E and H (see *Notes on reproducibility*).
 
 **2. Baselines and scoring of the GPT-6 chat runs** (~10 min):
 
@@ -98,7 +98,7 @@ Use *Save Version → Save & Run All* so the run continues with the browser clos
 ## Notes on reproducibility
 
 - LLM outputs vary between runs; this is why every condition was repeated three times through the API with fixed settings. Exact model IDs and token counts are in each `run.json`.
-- Practice feedback for E and H comes from one half of the test folder (306 images), and those runs are scored on the other half (312 images), as stated in the paper.
+- **E and H use half of the test folder for feedback, by design.** The fine-tuned ResNet-50 is near-perfect on our validation set (AUROC 0.9995), so feedback there would show nothing to fix. E and H therefore take feedback from one half of the test folder (306 images, 213 children) and are scored on the other half (312 images, 213 different children). The halves are split **by patient** (`cxr.edit.pools`, seed 0): no child appears in both. Their numbers measure adapting a trained network to the test-site distribution with 306 labelled images, and are compared only with rivals that use the same 306 images (re-trained last layer, threshold shift). They are not comparable to the full-test-folder numbers of A–G.
 
 ## Use of AI tools
 
