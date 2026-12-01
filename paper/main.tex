@@ -359,7 +359,7 @@ Varam et al.~\cite{varam2026} found that no LLM improved a well-trained EEG netw
 We used one dataset from one hospital, and image size is a strong cue in it.
 GPT-6 conditions other than F have one chat each; Fable ran one F chat.
 The GPT-6 chat loop was run by hand, the API loop by script, and the API history is shortened in G and H.
-E and H take practice feedback from half of the test folder.
+E and H take practice feedback from half of the test folder; they therefore measure adaptation to the test site with 306 labelled images, not held-out generalisation.
 The LLMs' own compute is not measured beyond token counts.
 Future work will add an external test collection, normalise acquisition size before any feedback, and test whether the LLM's stated reasons predict its networks' behaviour.
 
