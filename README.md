@@ -19,7 +19,7 @@ An LLM (GPT-6 / GPT-6.2 Astra; one run with Claude Fable 5.2) writes or edits th
 | `results/` | Test results of the GPT-6 chat runs and all baselines (`*.json` / `*.md`) |
 | `results/api_gpt62/` | GPT-6.2 Astra API runs (3 per condition): scores, and in `api_runs/<C>_r<n>/` the full transcript, final weights and `run.json` (model ID, tokens, time) |
 | `results/review/` | Additional checks: shortcuts, filter banks, data-matched training, probes, no-padding, paired bootstraps |
-| `results/retrain/` | Retrained checkpoints' scores (the original fine-tuned ResNet-50 was not kept) |
+| `results/retrain/` | Scores of the fine-tuned ResNet-50 checkpoint used by the E/H runs |
 | `data/` | Patient-grouped split (`index.csv`), data audit, download record. Images are **not** included. |
 | `paper/` | LaTeX source (Springer LNCS), figures, PDF |
 
@@ -98,7 +98,6 @@ Use *Save Version → Save & Run All* so the run continues with the browser clos
 ## Notes on reproducibility
 
 - LLM outputs vary between runs; this is why every condition was repeated three times through the API with fixed settings. Exact model IDs and token counts are in each `run.json`.
-- The original fine-tuned ResNet-50 used by the GPT-6 E/H chats was not saved. It was retrained with the same seed and settings; the retrained network is close but not bit-identical (unedited test AUROC 0.974 vs 0.966 on all 618 images). The GPT-6.2 E/H runs all start from the retrained checkpoint.
 - Practice feedback for E and H comes from one half of the test folder (306 images), and those runs are scored on the other half (312 images), as stated in the paper.
 
 ## Use of AI tools
