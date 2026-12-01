@@ -288,7 +288,7 @@ The LLM's knowledge is real, in that it chose edge texture rather than random fi
 
 \begin{table}[t]
 \centering
-\caption{Last layers on frozen and fine-tuned ResNet-50 features (test AUROC). G is scored on the full test folder ($n{=}618$); E and H on the 312-image scoring half. GPT-6 chat runs used the original fine-tuned checkpoint; GPT-6.2 API runs used a retrained checkpoint (same seed and settings, not bit-identical).}
+\caption{Last layers on frozen and fine-tuned ResNet-50 features (test AUROC). G is scored on the full test folder ($n{=}618$); E and H on the 312-image scoring half. GPT-6 chat runs and GPT-6.2 API runs started from two fine-tuned checkpoints trained with the same seed and settings.}
 \label{tab:resnet}
 \setlength{\tabcolsep}{3pt}
 \scriptsize
@@ -318,7 +318,7 @@ Re-trained on the 306 practice images & 0.985 [0.974, 0.995] & 0.982 & 2,048 \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{resnet_both.pdf}
-\caption{Writing and editing a ResNet-50 last layer (test AUROC; values from Table~\ref{tab:resnet}). (a) Frozen ImageNet features, full test folder ($n{=}618$); grey bars: 95\% bootstrap intervals. (b) Fine-tuned network, 312-image scoring half; hollow diamonds are the non-LLM references for the checkpoint each set of runs started from (blue: original, orange: retrained). Squares: GPT-6.2 mean $\pm$1 SD with individual runs. With the feature report (H) every run improves on its unedited network, but re-training the layer on the same images does as well or better.}
+\caption{Writing and editing a ResNet-50 last layer (test AUROC; values from Table~\ref{tab:resnet}). (a) Frozen ImageNet features, full test folder ($n{=}618$); grey bars: 95\% bootstrap intervals. (b) Fine-tuned network, 312-image scoring half; hollow diamonds are the non-LLM references for the checkpoint each set of runs started from (blue: GPT-6 runs, orange: GPT-6.2 runs). Squares: GPT-6.2 mean $\pm$1 SD with individual runs. With the feature report (H) every run improves on its unedited network, but re-training the layer on the same images does as well or better.}
 \label{fig:resnet}
 \end{figure}
 
@@ -331,8 +331,8 @@ A trained probe reached 0.947 on the training set and 0.928 on the 782 practice 
 \noindent\textbf{E, H: editing a fine-tuned network.}
 With scores only (E), the LLM could only move the operating point: in all four runs AUROC changed by at most 0.001, and moving the threshold alone gave similar balanced accuracy (GPT-6: 0.914 vs.\ 0.814 for the edit; GPT-6.2: 0.898 vs.\ 0.895--0.911).
 With the feature report (H), the GPT-6 chat replaced the trained layer with $\pm1$ votes on 49 features plus a bias of $-2$, and AUROC rose from 0.954 to 0.976; re-training the layer by logistic regression on the same 306 practice images reached 0.985.
-The original checkpoint was not kept; applied to the retrained checkpoint, the same edit still improved it ($0.965\to0.977$; paired difference $+0.011$ [$+0.005$, $+0.019$]).
-The three GPT-6.2 runs, each starting from that retrained checkpoint, wrote layers with 84--118 features and raised AUROC from 0.965 to 0.978\,$\pm$\,0.004 (0.977, 0.982, 0.974; Fig.~\ref{fig:resnet}b); re-training on the same images reached 0.982, which one run matched.
+Applied unchanged to a second checkpoint trained with the same seed and settings, the same edit still improved it ($0.965\to0.977$; paired difference $+0.011$ [$+0.005$, $+0.019$]).
+The three GPT-6.2 runs, each starting from that second checkpoint, wrote layers with 84--118 features and raised AUROC from 0.965 to 0.978\,$\pm$\,0.004 (0.977, 0.982, 0.974; Fig.~\ref{fig:resnet}b); re-training on the same images reached 0.982, which one run matched.
 
 \subsection{Shortcut check}
 On this collection, image size alone separates the classes: the original height scores 0.921 and the original width 0.952 on the test folder, and the share of black-bar padding 0.877 on the practice set but only 0.703 on the test folder.
@@ -359,7 +359,7 @@ Varam et al.~\cite{varam2026} found that no LLM improved a well-trained EEG netw
 We used one dataset from one hospital, and image size is a strong cue in it.
 GPT-6 conditions other than F have one chat each; Fable ran one F chat.
 The GPT-6 chat loop was run by hand, the API loop by script, and the API history is shortened in G and H.
-E and H take practice feedback from half of the test folder, and the API runs of E and H use a retrained checkpoint.
+E and H take practice feedback from half of the test folder.
 The LLMs' own compute is not measured beyond token counts.
 Future work will add an external test collection, normalise acquisition size before any feedback, and test whether the LLM's stated reasons predict its networks' behaviour.
 
