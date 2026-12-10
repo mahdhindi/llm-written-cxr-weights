@@ -1,8 +1,10 @@
 # Can an LLM Write a Medical Classifier's Weights?
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.08165-b31b1b.svg)](https://arxiv.org/abs/2612.08165)
+
 Code, prompts, full LLM transcripts, weight files and results for the paper
 
-> M. Hindi, K. AlHassani, A. AlKaabi, F. Alnajjar, S. Bouktif. *Can an LLM Write a Medical Classifier's Weights? A Controlled Test of Weight-Space Programming on Pediatric Chest X-rays.* College of Computing and AI, United Arab Emirates University, 2026. Preprint: [`paper/main.pdf`](paper/main.pdf).
+> M. Hindi, K. AlHassani, A. AlKaabi, F. Alnajjar, S. Bouktif. *Can an LLM Write a Medical Classifier's Weights? A Controlled Test of Weight-Space Programming on Pediatric Chest X-rays.* arXiv:2612.08165, 2026. [arxiv.org/abs/2612.08165](https://arxiv.org/abs/2612.08165)
 
 An LLM (GPT-6 / GPT-6.2 Astra; one run with Claude Fable 5.2) writes or edits the weights of a pneumonia classifier for pediatric chest X-rays **by reasoning alone**: no gradient descent, no tools, no code execution. We test what the LLM needs (zero-shot, example images, practice scores, a per-channel report) and compare every result with matched random search, a mechanical selection rule, fixed filter banks, data-matched and full gradient training.
 
@@ -108,10 +110,13 @@ The pipeline, analysis code and paper drafts were prepared with the help of Clau
 
 ```bibtex
 @misc{hindi2026llmweights,
-  title  = {Can an {LLM} Write a Medical Classifier's Weights? A Controlled Test of Weight-Space Programming on Pediatric Chest X-rays},
-  author = {Hindi, Mahd and AlHassani, Khaled and AlKaabi, Abdulla and Alnajjar, Fady and Bouktif, Salah},
-  year   = {2026},
-  note   = {Preprint}
+  title         = {Can an {LLM} Write a Medical Classifier's Weights? A Controlled Test of Weight-Space Programming on Pediatric Chest X-rays},
+  author        = {Hindi, Mahd and AlHassani, Khaled and AlKaabi, Abdulla and Alnajjar, Fady and Bouktif, Salah},
+  year          = {2026},
+  eprint        = {2612.08165},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.08165}
 }
 ```
 
