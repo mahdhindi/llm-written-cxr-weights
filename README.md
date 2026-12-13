@@ -80,7 +80,7 @@ Each run resends the full conversation every call, logs the model ID and tokens,
 
 ```bash
 PROVIDER=anthropic  MODEL=claude-fable-5-2         TAG=fable52 ANTHROPIC_API_KEY=...  bash scripts/run_api_repeats.sh
-PROVIDER=google     MODEL=gemini-4-argon           TAG=gemini4 GEMINI_API_KEY=...     bash scripts/run_api_repeats.sh
+PROVIDER=google     MODEL=gemini-4-carbon           TAG=gemini4 GEMINI_API_KEY=...     bash scripts/run_api_repeats.sh
 PROVIDER=openrouter MODEL=moonshotai/kimi-k3.1-pro TAG=kimi31  OPENROUTER_API_KEY=... bash scripts/run_api_repeats.sh
 ```
 

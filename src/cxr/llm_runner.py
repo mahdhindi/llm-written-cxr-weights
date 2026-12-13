@@ -14,7 +14,7 @@ Other models (journal version): pick the provider, the model id and a short tag 
 and the result labels, so runs of different models never mix.
 
   ANTHROPIC_API_KEY=...  python -m cxr.llm_runner --provider anthropic  --model claude-fable-5-2      --tag fable52 --condition F --run 1
-  GEMINI_API_KEY=...     python -m cxr.llm_runner --provider google     --model gemini-4-argon        --tag gemini4 --condition F --run 1
+  GEMINI_API_KEY=...     python -m cxr.llm_runner --provider google     --model gemini-4-carbon        --tag gemini4 --condition F --run 1
   OPENROUTER_API_KEY=... python -m cxr.llm_runner --provider openrouter --model moonshotai/kimi-k3.1-pro --tag kimi31 --condition F --run 1
 
 Every provider gets the same prompts, images, practice commands, budget, history rule and reasoning effort
@@ -290,7 +290,7 @@ def main(argv=None):
     ap.add_argument("--llm", default=None, help="model name stored with the test results (default: from --tag)")
     ap.add_argument("--effort", default="high", help="reasoning effort sent to the API")
     ap.add_argument("--max_output_tokens", type=int, default=None,
-                    help="default 128000 (OpenAI, OpenRouter); 64000 (Anthropic); 65536 (Google)")
+                    help="default 128000 (OpenAI, OpenRouter); 64000 (Anthropic); 32768 (Google, the Gemini 4 Carbon maximum)")
     ap.add_argument("--max_turns", type=int, default=30, help="safety cap on API calls (passes + protocol replies)")
     ap.add_argument("--keep_chars", type=int, default=60000)
     ap.add_argument("--head_lines", type=int, default=40)
@@ -299,7 +299,7 @@ def main(argv=None):
     out = Path("api_runs") / (a.tag or ".") / f"{a.condition}_r{a.run}"
     llm = a.llm or (f"{a.tag}-API" if a.tag else "Astra-API")
     if a.max_output_tokens is None:
-        a.max_output_tokens = {"google": 65536, "anthropic": 64000}.get(a.provider, 128000)
+        a.max_output_tokens = {"google": 32768, "anthropic": 64000}.get(a.provider, 128000)
     if a.rescore:
         run = json.loads((out / "run.json").read_text())
         log = out / "practice_log.jsonl"

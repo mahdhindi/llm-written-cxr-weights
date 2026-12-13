@@ -9,7 +9,7 @@ SMOKE_TEST = True          # True: condition A, run 1 only (a few cents) to chec
 
 MODELS = {
     "fable52": ("anthropic",  "claude-fable-5-2",          "ANTHROPIC_API_KEY"),
-    "gemini4": ("google",     "gemini-4-argon",            "GEMINI_API_KEY"),
+    "gemini4": ("google",     "gemini-4-carbon",            "GEMINI_API_KEY"),
     "kimi31":  ("openrouter", "moonshotai/kimi-k3.1-pro",  "OPENROUTER_API_KEY"),
 }
 
