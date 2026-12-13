@@ -5,12 +5,24 @@ The loop does what we did by hand in the chat runs: send the prompt (and attachm
 output back, and stop at "FINAL". The FINAL file is then scored once on the test set by the same
 evaluate command as before. Nothing about the conditions changes; only the transport does.
 
-  export OPENAI_API_KEY=...                 # in Colab: from the Secrets panel
+  export OPENAI_API_KEY=...                 # in Kaggle/Colab: from the Secrets panel
   export ASTRA_MODEL=<exact API model id>   # e.g. the id shown on the provider's model page
   python -m cxr.llm_runner --condition B --run 1
   python -m cxr.llm_runner --condition G --run 2 --effort high
 
-Everything is written to api_runs/<condition>_r<run>/: the transcript, every file the model sent, every
+Other models (journal version): pick the provider, the model id and a short tag that names the output folder
+and the result labels, so runs of different models never mix.
+
+  ANTHROPIC_API_KEY=...  python -m cxr.llm_runner --provider anthropic  --model claude-fable-5-2      --tag fable52 --condition F --run 1
+  GEMINI_API_KEY=...     python -m cxr.llm_runner --provider google     --model gemini-4-argon        --tag gemini4 --condition F --run 1
+  OPENROUTER_API_KEY=... python -m cxr.llm_runner --provider openrouter --model moonshotai/kimi-k3.1-pro --tag kimi31 --condition F --run 1
+
+Every provider gets the same prompts, images, practice commands, budget, history rule and reasoning effort
+("high"); only the transport differs. Previous assistant turns are resent as their visible text, as with
+the OpenAI runs (Gemini falls back to its own message format if its API requires its thought signatures;
+this is recorded in run.json).
+
+Everything is written to api_runs/<condition>_r<run>/ (with --tag: api_runs/<tag>/<condition>_r<run>/): the transcript, every file the model sent, every
 practice output, and run.json with the model id the API reports, the settings, the token usage of
 every call and the wall-clock time. Test scores go to results/ under labels ending in _api_r<run>.
 
@@ -56,10 +68,10 @@ def examples():
     return files
 
 
-def setup(cond, out, need_pass0=True):
+def setup(cond, out, need_pass0=True, model_tag="", llm="Astra-API"):
     """Returns (first message text, image files, kind, required function, practice(cmd builder), evaluate(cmd))."""
     log = str(out / "practice_log.jsonl")
-    tag = f"api_r{out.name.split('_r')[-1]}"
+    tag = (f"{model_tag}-" if model_tag else "") + f"api_r{out.name.split('_r')[-1]}"
     if cond in "ABCDF":
         req = "make_weights"
         def practice(f, diag=(cond == "F")):
@@ -68,7 +80,7 @@ def setup(cond, out, need_pass0=True):
                                     "--budget", "20"] + (["--diagnose"] if diag else []))
         label = {"A": "zeroshot", "B": "practice", "C": "examples", "D": "examples-practice", "F": "diagnose"}[cond]
         def evaluate(f):
-            return [["cxr.written", "evaluate", "--weights", f, "--label", f"astra-{label}-{tag}", "--log", log, "--llm", "Astra-API"]]
+            return [["cxr.written", "evaluate", "--weights", f, "--label", f"astra-{label}-{tag}", "--log", log, "--llm", llm]]
         text = {"A": body("astra/PROMPT_A_zero_shot.md"),
                 "B": body("astra/PROMPT_B_practice.md") + "\n\n" + body("astra/PROMPT_A_zero_shot.md")[
                     body("astra/PROMPT_A_zero_shot.md").index(A_BODY_START):],
@@ -83,7 +95,7 @@ def setup(cond, out, need_pass0=True):
         def practice(f):
             return sh(["cxr.head", "practice", "--head", f, "--log", log])
         def evaluate(f):
-            return [["cxr.head", "evaluate", "--head", f, "--log", log, "--llm", "Astra-API", "--tag", tag]]
+            return [["cxr.head", "evaluate", "--head", f, "--log", log, "--llm", llm, "--tag", tag]]
         return body("astra/PROMPT_G_resnet_head.md") + "\n\nPASS 0 output:\n\n" + pass0, [], "make_head", practice, evaluate
     if cond in "EH":
         if not Path("astra/edit/features.npz").exists():
@@ -97,7 +109,7 @@ def setup(cond, out, need_pass0=True):
         def practice(f):
             return sh(["cxr.edit", "practice", "--edit", f, "--log", log] + rep)
         def evaluate(f):
-            return [["cxr.edit", "evaluate", "--edit", f, "--log", log, "--llm", "Astra-API", "--tag", f"{cond}_{tag}"]
+            return [["cxr.edit", "evaluate", "--edit", f, "--log", log, "--llm", llm, "--tag", f"{cond}_{tag}"]
                     + (["--probe"] if cond == "H" else [])]
         text = (body(prompt) + "\n\nAttached file resnet50_fc.txt:\n\n" + fc + "\n\nPASS 0 output:\n\n" + pass0)
         return text, [], "edit", practice, evaluate
@@ -113,40 +125,186 @@ def code_of(reply, required):
 
 
 def user_msg(text, images=()):
-    content = [{"type": "input_text", "text": text}]
-    for p in images:
-        b64 = base64.b64encode(Path(p).read_bytes()).decode()
-        content.append({"type": "input_text", "text": f"Attached file: {Path(p).name}"})
-        content.append({"type": "input_image", "image_url": f"data:image/png;base64,{b64}"})
-    return {"role": "user", "content": content}
+    """Provider-neutral user turn; converted to each API's format at send time."""
+    return {"role": "user", "text": text, "images": [str(p) for p in images]}
 
 
 def shorten(msg, head_lines):
-    t = msg["content"][0]["text"].splitlines()
-    msg = dict(msg); msg["content"] = [{"type": "input_text", "text": "\n".join(t[:head_lines]) +
-                                        f"\n[... {len(t) - head_lines} more lines of this older output omitted to fit the context; "
-                                        "the newest output is always complete ...]"}]
-    return msg
+    t = msg["text"].splitlines()
+    return dict(msg, text="\n".join(t[:head_lines]) +
+                f"\n[... {len(t) - head_lines} more lines of this older output omitted to fit the context; "
+                "the newest output is always complete ...]")
+
+
+def _b64(p):
+    return base64.b64encode(Path(p).read_bytes()).decode()
+
+
+class Provider:
+    """One API transport. call(history) -> (reply text, model id the API reports, usage dict, native assistant turn)."""
+    transport = ""
+    def __init__(self, a):
+        self.a = a
+        self.notes = []
+
+
+class OpenAIProvider(Provider):
+    transport = "OpenAI Responses API, full history resent each turn"
+    def __init__(self, a):
+        super().__init__(a)
+        from openai import OpenAI
+        self.client = OpenAI()
+    @staticmethod
+    def convert(m):
+        if m["role"] == "assistant":
+            return {"role": "assistant", "content": [{"type": "output_text", "text": m["text"]}]}
+        content = [{"type": "input_text", "text": m["text"]}]
+        for p in m["images"]:
+            content.append({"type": "input_text", "text": f"Attached file: {Path(p).name}"})
+            content.append({"type": "input_image", "image_url": f"data:image/png;base64,{_b64(p)}"})
+        return {"role": "user", "content": content}
+    def call(self, history):
+        r = self.client.responses.create(model=self.a.model, input=[self.convert(m) for m in history],
+                                         reasoning={"effort": self.a.effort}, max_output_tokens=self.a.max_output_tokens)
+        u = r.usage
+        return (r.output_text or "", r.model,
+                dict(input_tokens=getattr(u, "input_tokens", None), output_tokens=getattr(u, "output_tokens", None),
+                     reasoning_tokens=getattr(getattr(u, "output_tokens_details", None), "reasoning_tokens", None),
+                     cached_input_tokens=getattr(getattr(u, "input_tokens_details", None), "cached_tokens", None)), None)
+
+
+class AnthropicProvider(Provider):
+    transport = ("Anthropic Messages API (streamed), adaptive thinking, effort via output_config, automatic prompt "
+                 "caching, full history resent each turn")
+    def __init__(self, a):
+        super().__init__(a)
+        import anthropic
+        self.client = anthropic.Anthropic()
+    @staticmethod
+    def convert(m):
+        if m["role"] == "assistant":
+            return {"role": "assistant", "content": [{"type": "text", "text": m["text"] or "(empty reply)"}]}
+        content = [{"type": "text", "text": m["text"]}]
+        for p in m["images"]:
+            content.append({"type": "text", "text": f"Attached file: {Path(p).name}"})
+            content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(p)}})
+        return {"role": "user", "content": content}
+    def call(self, history):
+        with self.client.messages.stream(model=self.a.model, max_tokens=self.a.max_output_tokens,
+                                         messages=[self.convert(m) for m in history],
+                                         # sent as extra_body so older SDK versions pass them through unchanged
+                                         extra_body={"output_config": {"effort": self.a.effort},
+                                                     "cache_control": {"type": "ephemeral"}}) as st:
+            r = st.get_final_message()
+        reply = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
+        u = r.usage
+        cr, cw = getattr(u, "cache_read_input_tokens", 0) or 0, getattr(u, "cache_creation_input_tokens", 0) or 0
+        return (reply, r.model,
+                dict(input_tokens=(u.input_tokens or 0) + cr + cw, output_tokens=u.output_tokens, reasoning_tokens=None,
+                     cached_input_tokens=cr, cache_write_tokens=cw, stop_reason=r.stop_reason), None)
+
+
+class GoogleProvider(Provider):
+    transport = "Google Gemini API (generate_content), thinking_level high, full history resent each turn"
+    def __init__(self, a):
+        super().__init__(a)
+        from google import genai
+        from google.genai import types
+        self.types = types
+        self.client = genai.Client()   # GEMINI_API_KEY (or GOOGLE_API_KEY) from the environment
+        self.native = False
+    def convert(self, m):
+        t = self.types
+        if m["role"] == "assistant":
+            if self.native and m.get("native") is not None:
+                return m["native"]
+            return t.Content(role="model", parts=[t.Part(text=m["text"] or "(empty reply)")])
+        parts = [t.Part(text=m["text"])]
+        for p in m["images"]:
+            parts.append(t.Part(text=f"Attached file: {Path(p).name}"))
+            parts.append(t.Part.from_bytes(data=Path(p).read_bytes(), mime_type="image/png"))
+        return t.Content(role="user", parts=parts)
+    def call(self, history):
+        t = self.types
+        cfg = t.GenerateContentConfig(max_output_tokens=self.a.max_output_tokens,
+                                      thinking_config=t.ThinkingConfig(thinking_level=self.a.effort))
+        try:
+            r = self.client.models.generate_content(model=self.a.model, contents=[self.convert(m) for m in history], config=cfg)
+        except Exception as e:                                   # some Gemini versions require their thought signatures
+            if self.native or "signature" not in str(e).lower():
+                raise
+            self.native = True
+            self.notes.append(f"switched to native Gemini history (thought signatures resent) after: {str(e)[:200]}")
+            r = self.client.models.generate_content(model=self.a.model, contents=[self.convert(m) for m in history], config=cfg)
+        cand = r.candidates[0] if r.candidates else None
+        reply = "".join(p.text for p in (cand.content.parts if cand and cand.content else [])
+                        if getattr(p, "text", None) and not getattr(p, "thought", False))
+        u = r.usage_metadata
+        return (reply, getattr(r, "model_version", None) or self.a.model,
+                dict(input_tokens=getattr(u, "prompt_token_count", None),
+                     output_tokens=(getattr(u, "candidates_token_count", 0) or 0) + (getattr(u, "thoughts_token_count", 0) or 0),
+                     reasoning_tokens=getattr(u, "thoughts_token_count", None),
+                     cached_input_tokens=getattr(u, "cached_content_token_count", None),
+                     stop_reason=str(getattr(cand, "finish_reason", ""))), cand.content if cand else None)
+
+
+class OpenRouterProvider(Provider):
+    transport = "OpenRouter chat completions (OpenAI-compatible), reasoning effort high, full history resent each turn"
+    def __init__(self, a):
+        super().__init__(a)
+        from openai import OpenAI
+        self.client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"])
+    @staticmethod
+    def convert(m):
+        if m["role"] == "assistant":
+            return {"role": "assistant", "content": m["text"]}
+        content = [{"type": "text", "text": m["text"]}]
+        for p in m["images"]:
+            content.append({"type": "text", "text": f"Attached file: {Path(p).name}"})
+            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{_b64(p)}"}})
+        return {"role": "user", "content": content}
+    def call(self, history):
+        r = self.client.chat.completions.create(model=self.a.model, messages=[self.convert(m) for m in history],
+                                                max_tokens=self.a.max_output_tokens,
+                                                extra_body={"reasoning": {"effort": self.a.effort}, "usage": {"include": True}})
+        ch = r.choices[0]
+        u = r.usage
+        return (ch.message.content or "", r.model,
+                dict(input_tokens=getattr(u, "prompt_tokens", None), output_tokens=getattr(u, "completion_tokens", None),
+                     reasoning_tokens=getattr(getattr(u, "completion_tokens_details", None), "reasoning_tokens", None),
+                     cached_input_tokens=getattr(getattr(u, "prompt_tokens_details", None), "cached_tokens", None),
+                     cost_usd=getattr(u, "cost", None), stop_reason=ch.finish_reason), None)
+
+
+PROVIDERS = dict(openai=OpenAIProvider, anthropic=AnthropicProvider, google=GoogleProvider, openrouter=OpenRouterProvider)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--condition", required=True, choices=list("ABCDEFGH"))
     ap.add_argument("--run", type=int, required=True)
-    ap.add_argument("--model", default=os.environ.get("ASTRA_MODEL"))
+    ap.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "openai"), choices=sorted(PROVIDERS))
+    ap.add_argument("--model", default=os.environ.get("LLM_MODEL") or os.environ.get("ASTRA_MODEL"))
+    ap.add_argument("--tag", default=os.environ.get("LLM_TAG", ""),
+                    help="short model name (e.g. fable52): output in api_runs/<tag>/, labels end in <tag>-api_r<run>")
+    ap.add_argument("--llm", default=None, help="model name stored with the test results (default: from --tag)")
     ap.add_argument("--effort", default="high", help="reasoning effort sent to the API")
-    ap.add_argument("--max_output_tokens", type=int, default=128000)
+    ap.add_argument("--max_output_tokens", type=int, default=None,
+                    help="default 128000 (OpenAI, OpenRouter); 64000 (Anthropic); 65536 (Google)")
     ap.add_argument("--max_turns", type=int, default=30, help="safety cap on API calls (passes + protocol replies)")
     ap.add_argument("--keep_chars", type=int, default=60000)
     ap.add_argument("--head_lines", type=int, default=40)
     ap.add_argument("--rescore", action="store_true", help="score an existing FINAL file again (no API call)")
     a = ap.parse_args(argv)
-    out = Path("api_runs") / f"{a.condition}_r{a.run}"
+    out = Path("api_runs") / (a.tag or ".") / f"{a.condition}_r{a.run}"
+    llm = a.llm or (f"{a.tag}-API" if a.tag else "Astra-API")
+    if a.max_output_tokens is None:
+        a.max_output_tokens = {"google": 65536, "anthropic": 64000}.get(a.provider, 128000)
     if a.rescore:
         run = json.loads((out / "run.json").read_text())
         log = out / "practice_log.jsonl"
         passes = sum(1 for _ in open(log)) if log.exists() else 0
-        _, _, _, _, evaluate = setup(a.condition, out, need_pass0=False)
+        _, _, _, _, evaluate = setup(a.condition, out, need_pass0=False, model_tag=a.tag, llm=llm)
         run["scoring_output"] = [sh(c) for c in evaluate(str(out / "final.py"))]
         for t in run["scoring_output"]:
             print(t)
@@ -157,34 +315,28 @@ def main(argv=None):
         print(f"[{out}] rescored: ok={run['scoring_ok']}")
         return
     if not a.model:
-        raise SystemExit("set ASTRA_MODEL (the exact API model id) or pass --model")
-    from openai import OpenAI
-    client = OpenAI()
+        raise SystemExit("set LLM_MODEL / ASTRA_MODEL (the exact API model id) or pass --model")
+    prov = PROVIDERS[a.provider](a)
 
     if (out / "run.json").exists():
         raise SystemExit(f"{out} already finished; use another --run number")
     out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("practice_log.jsonl"):
         f.unlink()                                           # a restarted run starts its budget from zero
-    text, imgs, req, practice, evaluate = setup(a.condition, out)
+    text, imgs, req, practice, evaluate = setup(a.condition, out, model_tag=a.tag, llm=llm)
 
     history = [user_msg(text, imgs)]
     transcript = [f"## USER (prompt, {len(imgs)} images attached)\n\n{text}"]
     calls, final_file, t0 = [], None, time.time()
     single = practice is None
     for turn in range(a.max_turns):
-        sent = [m if (i == len(history) - 1 or m["role"] != "user" or i == 0 or len(m["content"][0]["text"]) <= a.keep_chars)
+        sent = [m if (i == len(history) - 1 or m["role"] != "user" or i == 0 or len(m["text"]) <= a.keep_chars)
                 else shorten(m, a.head_lines) for i, m in enumerate(history)]
         t = time.time()
-        r = client.responses.create(model=a.model, input=sent, reasoning={"effort": a.effort},
-                                    max_output_tokens=a.max_output_tokens)
-        reply = r.output_text or ""
-        u = r.usage
-        calls.append(dict(turn=turn, model=r.model, seconds=round(time.time() - t, 1),
-                          input_tokens=getattr(u, "input_tokens", None), output_tokens=getattr(u, "output_tokens", None),
-                          reasoning_tokens=getattr(getattr(u, "output_tokens_details", None), "reasoning_tokens", None)))
-        history.append({"role": "assistant", "content": [{"type": "output_text", "text": reply}]})
-        transcript.append(f"## ASTRA (turn {turn})\n\n{reply}")
+        reply, model_id, usage, native = prov.call(sent)
+        calls.append(dict(turn=turn, model=model_id, seconds=round(time.time() - t, 1), **usage))
+        history.append({"role": "assistant", "text": reply, "native": native})
+        transcript.append(f"## {'ASTRA' if not a.tag else a.tag.upper()} (turn {turn})\n\n{reply}")
         code = code_of(reply, req)
         is_final = single or (bool(re.search(r"\bFINAL\b", reply)) and not re.search(r"PRACTICE PASS", reply))
         if code is None:
@@ -213,12 +365,17 @@ def main(argv=None):
         if a.condition in "BDF" and not Path(f"results/written__search{passes}.json").exists() and passes:
             print(sh(["cxr.written", "search", "--reps", "100", "--passes", str(passes)]))
     run = dict(condition=a.condition, run=a.run, model_requested=a.model, model_reported=sorted({c["model"] for c in calls}),
+               provider=a.provider, tag=a.tag, llm_label=llm,
                settings=dict(reasoning_effort=a.effort, max_output_tokens=a.max_output_tokens, keep_chars=a.keep_chars,
-                             head_lines=a.head_lines, transport="OpenAI Responses API, full history resent each turn"),
+                             head_lines=a.head_lines, transport=prov.transport, notes=prov.notes),
                images_attached=[Path(p).name for p in imgs], practice_passes=passes, finished=final_file is not None,
                wall_seconds=round(time.time() - t0, 1), calls=calls,
                tokens=dict(input=sum(c["input_tokens"] or 0 for c in calls), output=sum(c["output_tokens"] or 0 for c in calls),
-                           reasoning=sum(c["reasoning_tokens"] or 0 for c in calls)),
+                           reasoning=sum(c.get("reasoning_tokens") or 0 for c in calls),
+                           cached_input=sum(c.get("cached_input_tokens") or 0 for c in calls),
+                           cache_write=sum(c.get("cache_write_tokens") or 0 for c in calls)),
+               cost_usd_reported=(round(sum(c["cost_usd"] for c in calls), 4)
+                                  if calls and all(c.get("cost_usd") is not None for c in calls) else None),
                scoring_output=scored, scoring_ok=bool(scored) and not any("Traceback" in t or "Error" in t for t in scored))
     (out / "run.json").write_text(json.dumps(run, indent=2))
     print(f"[{out}] finished={run['finished']} passes={passes} tokens={run['tokens']} wall={run['wall_seconds']} s")

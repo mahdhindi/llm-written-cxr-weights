@@ -76,6 +76,16 @@ bash scripts/run_api_repeats.sh       # or e.g. CONDITIONS="F" RUNS="1 2 3" bash
 
 Each run resends the full conversation every call, logs the model ID and tokens, and scores the final weights once on the test folder. Finished runs are skipped, so the script can be re-run after an interruption.
 
+**Other models (journal version).** The same runner drives Claude, Gemini and open-weight models via OpenRouter; each model's runs go to `api_runs/<tag>/` and its results get the tag in their labels:
+
+```bash
+PROVIDER=anthropic  MODEL=claude-fable-5-2         TAG=fable52 ANTHROPIC_API_KEY=...  bash scripts/run_api_repeats.sh
+PROVIDER=google     MODEL=gemini-4-argon           TAG=gemini4 GEMINI_API_KEY=...     bash scripts/run_api_repeats.sh
+PROVIDER=openrouter MODEL=moonshotai/kimi-k3.1-pro TAG=kimi31  OPENROUTER_API_KEY=... bash scripts/run_api_repeats.sh
+```
+
+On Kaggle, paste `scripts/kaggle_cell_models.py` into a cell and set `WHICH`.
+
 **On Kaggle:** create a notebook with GPU T4, add the dataset `paultimothymooney/chest-xray-pneumonia` as input, add `OPENAI_API_KEY` under *Add-ons → Secrets*, then:
 
 ```python
