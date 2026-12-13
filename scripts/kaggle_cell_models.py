@@ -16,7 +16,10 @@ MODELS = {
 import glob, os, shutil, subprocess
 from kaggle_secrets import UserSecretsClient
 
-subprocess.run("git clone -q https://github.com/mahdhindi/llm-written-cxr-weights /kaggle/working/repo", shell=True, check=True)
+if os.path.isdir("/kaggle/working/repo/.git"):          # running the cell again (next model): just update the code
+    subprocess.run("git -C /kaggle/working/repo pull -q", shell=True, check=True)
+else:
+    subprocess.run("git clone -q https://github.com/mahdhindi/llm-written-cxr-weights /kaggle/working/repo", shell=True, check=True)
 os.chdir("/kaggle/working/repo")
 subprocess.run("pip install -q -r requirements.txt", shell=True, check=True)
 
