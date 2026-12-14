@@ -19,9 +19,14 @@ RUNS="${RUNS:-1 2 3}"
 PROVIDER="${PROVIDER:-openai}"; MODEL="${MODEL:-${ASTRA_MODEL:-}}"; TAG="${TAG:-}"
 OUT="api_runs${TAG:+/$TAG}"
 ARGS=(--provider "$PROVIDER" --model "$MODEL"); [ -n "$TAG" ] && ARGS+=(--tag "$TAG"); [ -n "${EFFORT:-}" ] && ARGS+=(--effort "$EFFORT")
+STOP_AFTER_H="${STOP_AFTER_H:-0}"   # >0: start no new run after this many hours (Kaggle stops a version at 12 h)
 for C in $CONDITIONS; do
   for R in $RUNS; do
     D="${OUT}/${C}_r${R}"
+    if [ "$STOP_AFTER_H" != "0" ] && [ "$SECONDS" -gt "$(( STOP_AFTER_H * 3600 ))" ]; then
+      echo "== ${STOP_AFTER_H} h reached: not starting ${C} run ${R}. Continue in a new version (see kaggle_cell_models.py)."
+      break 2
+    fi
     if [ -f "$D/run.json" ]; then
       if grep -q '"scoring_ok": true' "$D/run.json"; then echo "skip ${TAG:-gpt} ${C} run ${R} (done)"; continue; fi
       [ -f "$D/final.py" ] && { python -m cxr.llm_runner "${ARGS[@]}" --condition "$C" --run "$R" --rescore; continue; }

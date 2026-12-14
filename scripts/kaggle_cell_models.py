@@ -6,6 +6,9 @@
 
 WHICH = "fable52"          # "fable52", "gemini4" or "kimi31"
 SMOKE_TEST = True          # True: condition A, run 1 only (a few cents) to check the key and settings first
+CONDITIONS = "A C B D F G E H"   # order of the full run; finished runs are always skipped
+# To CONTINUE after a version stopped (12-hour limit, credit ran out): add that version's output as an input
+# (Add Input -> Your Work -> this notebook -> the stopped version). Its finished runs are copied back and skipped.
 
 MODELS = {   # provider, API model id, secret name, reasoning effort
     "fable52": ("anthropic",  "claude-fable-5-2",          "ANTHROPIC_API_KEY",  "high"),
@@ -39,12 +42,23 @@ if not os.path.exists("runs/resnet50__abl-none__frac-1__seed-42/best.pt"):
     print("WARNING: earlier checkpoint not attached; E/H would start from a newly trained ResNet-50, "
           "not the one the GPT-6.2 runs used. Attach the earlier notebook output before the full run.")
 
+# Continue: copy back finished runs of this model from any attached earlier output of this notebook.
+for prev in glob.glob(f"/kaggle/input/**/api_runs/{WHICH}", recursive=True):
+    for run in glob.glob(f"{prev}/*_r*"):
+        dest = f"api_runs/{WHICH}/{os.path.basename(run)}"
+        if os.path.exists(f"{run}/run.json") and not os.path.exists(dest):
+            shutil.copytree(run, dest)
+            print("continuing: kept finished run", dest)
+    for res in glob.glob(os.path.join(os.path.dirname(os.path.dirname(prev)), "results", f"*{WHICH}-api_r*")):
+        if not os.path.exists(f"results/{os.path.basename(res)}"):
+            shutil.copy(res, "results/")
+
 raw = [p for p in glob.glob("/kaggle/input/**/PNEUMONIA", recursive=True) if "/notebooks/" not in p][0]
 provider, model, key, effort = MODELS[WHICH]
 env = dict(os.environ, PYTHONPATH="src", RAW=raw.split("/chest_xray")[0],
            PROVIDER=provider, MODEL=model, TAG=WHICH, EFFORT=effort, **{key: UserSecretsClient().get_secret(key)})
-if SMOKE_TEST:
-    env.update(CONDITIONS="A", RUNS="1")
+# Start no new run after 10 h, so the version ends cleanly (with its output saved) before Kaggle's 12-hour limit.
+env.update(CONDITIONS="A", RUNS="1") if SMOKE_TEST else env.update(CONDITIONS=CONDITIONS, STOP_AFTER_H="10")
 subprocess.run("bash scripts/run_api_repeats.sh", shell=True, env=env)
 
 # Everything to keep is in /kaggle/working/repo/api_runs/<WHICH>/ and results/: zip it for download.
