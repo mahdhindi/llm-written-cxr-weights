@@ -211,7 +211,14 @@ class GoogleProvider(Provider):
         from google import genai
         from google.genai import types
         self.types = types
-        self.client = genai.Client()   # GEMINI_API_KEY (or GOOGLE_API_KEY) from the environment
+        # GEMINI_API_KEY (or GOOGLE_API_KEY) from the environment. Each call may take at most --call_timeout seconds
+        # (the SDK otherwise waits and retries silently without limit) and is retried at most 3 times.
+        http = dict(timeout=int(a.call_timeout * 1000))
+        try:
+            http["retry_options"] = types.HttpRetryOptions(attempts=3)
+        except AttributeError:
+            pass
+        self.client = genai.Client(http_options=types.HttpOptions(**http))
         self.native = False
     def convert(self, m):
         t = self.types
@@ -224,28 +231,46 @@ class GoogleProvider(Provider):
             parts.append(t.Part(text=f"Attached file: {Path(p).name}"))
             parts.append(t.Part.from_bytes(data=Path(p).read_bytes(), mime_type="image/png"))
         return t.Content(role="user", parts=parts)
+    def _stream(self, history, cfg):
+        """Streamed call: prints progress every minute, returns (reply, model id, usage, native content, finish)."""
+        t = self.types
+        text, parts, usage, model_id, finish, last, t0 = [], [], None, None, "", time.time(), time.time()
+        for ch in self.client.models.generate_content_stream(model=self.a.model, config=cfg,
+                                                             contents=[self.convert(m) for m in history]):
+            usage = ch.usage_metadata or usage
+            model_id = getattr(ch, "model_version", None) or model_id
+            cand = ch.candidates[0] if ch.candidates else None
+            if cand is not None:
+                finish = str(getattr(cand, "finish_reason", "") or finish)
+                for p in (cand.content.parts if cand.content and cand.content.parts else []):
+                    parts.append(p)
+                    if getattr(p, "text", None) and not getattr(p, "thought", False):
+                        text.append(p.text)
+            if time.time() - last > 60:
+                last = time.time()
+                n = getattr(usage, "thoughts_token_count", None) if usage else None
+                print(f"    ... Gemini still answering: {time.time() - t0:.0f} s, {len(''.join(text))} characters of answer"
+                      + (f", {n} thinking tokens" if n else ""), flush=True)
+        return "".join(text), model_id, usage, t.Content(role="model", parts=parts), finish
+
     def call(self, history):
         t = self.types
         cfg = t.GenerateContentConfig(max_output_tokens=self.a.max_output_tokens,
                                       thinking_config=t.ThinkingConfig(thinking_level=self.a.effort))
         try:
-            r = self.client.models.generate_content(model=self.a.model, contents=[self.convert(m) for m in history], config=cfg)
+            reply, model_id, u, native, finish = self._stream(history, cfg)
         except Exception as e:                                   # some Gemini versions require their thought signatures
             if self.native or "signature" not in str(e).lower():
                 raise
             self.native = True
             self.notes.append(f"switched to native Gemini history (thought signatures resent) after: {str(e)[:200]}")
-            r = self.client.models.generate_content(model=self.a.model, contents=[self.convert(m) for m in history], config=cfg)
-        cand = r.candidates[0] if r.candidates else None
-        reply = "".join(p.text for p in (cand.content.parts if cand and cand.content else [])
-                        if getattr(p, "text", None) and not getattr(p, "thought", False))
-        u = r.usage_metadata
-        return (reply, getattr(r, "model_version", None) or self.a.model,
+            reply, model_id, u, native, finish = self._stream(history, cfg)
+        return (reply, model_id or self.a.model,
                 dict(input_tokens=getattr(u, "prompt_token_count", None),
                      output_tokens=(getattr(u, "candidates_token_count", 0) or 0) + (getattr(u, "thoughts_token_count", 0) or 0),
                      reasoning_tokens=getattr(u, "thoughts_token_count", None),
                      cached_input_tokens=getattr(u, "cached_content_token_count", None),
-                     stop_reason=str(getattr(cand, "finish_reason", ""))), cand.content if cand else None)
+                     stop_reason=finish), native)
 
 
 class OpenRouterProvider(Provider):
@@ -291,6 +316,7 @@ def main(argv=None):
     ap.add_argument("--effort", default="high", help="reasoning effort sent to the API")
     ap.add_argument("--max_output_tokens", type=int, default=None,
                     help="default 128000 (OpenAI, OpenRouter); 64000 (Anthropic); 32768 (Google, the Gemini 4 Carbon maximum)")
+    ap.add_argument("--call_timeout", type=float, default=1800, help="seconds one API call may take (Gemini)")
     ap.add_argument("--max_turns", type=int, default=30, help="safety cap on API calls (passes + protocol replies)")
     ap.add_argument("--keep_chars", type=int, default=60000)
     ap.add_argument("--head_lines", type=int, default=40)
@@ -333,7 +359,9 @@ def main(argv=None):
         sent = [m if (i == len(history) - 1 or m["role"] != "user" or i == 0 or len(m["text"]) <= a.keep_chars)
                 else shorten(m, a.head_lines) for i, m in enumerate(history)]
         t = time.time()
+        print(f"[{out}] turn {turn}: calling {a.model} ...", flush=True)
         reply, model_id, usage, native = prov.call(sent)
+        print(f"[{out}] turn {turn}: answered in {time.time() - t:.0f} s, output tokens {usage.get('output_tokens')}", flush=True)
         calls.append(dict(turn=turn, model=model_id, seconds=round(time.time() - t, 1), **usage))
         history.append({"role": "assistant", "text": reply, "native": native})
         transcript.append(f"## {'ASTRA' if not a.tag else a.tag.upper()} (turn {turn})\n\n{reply}")
