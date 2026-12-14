@@ -315,7 +315,7 @@ def main(argv=None):
     ap.add_argument("--llm", default=None, help="model name stored with the test results (default: from --tag)")
     ap.add_argument("--effort", default="high", help="reasoning effort sent to the API")
     ap.add_argument("--max_output_tokens", type=int, default=None,
-                    help="default 128000 (OpenAI, OpenRouter); 64000 (Anthropic); 32768 (Google, the Gemini 4 Carbon maximum)")
+                    help="default 128000 (OpenAI, OpenRouter); 64000 (Anthropic); 65536 (Google)")
     ap.add_argument("--call_timeout", type=float, default=1800, help="seconds one API call may take (Gemini)")
     ap.add_argument("--max_turns", type=int, default=30, help="safety cap on API calls (passes + protocol replies)")
     ap.add_argument("--keep_chars", type=int, default=60000)
@@ -325,7 +325,7 @@ def main(argv=None):
     out = Path("api_runs") / (a.tag or ".") / f"{a.condition}_r{a.run}"
     llm = a.llm or (f"{a.tag}-API" if a.tag else "Astra-API")
     if a.max_output_tokens is None:
-        a.max_output_tokens = {"google": 32768, "anthropic": 64000}.get(a.provider, 128000)
+        a.max_output_tokens = {"google": 65536, "anthropic": 64000}.get(a.provider, 128000)
     if a.rescore:
         run = json.loads((out / "run.json").read_text())
         log = out / "practice_log.jsonl"
@@ -362,6 +362,13 @@ def main(argv=None):
         print(f"[{out}] turn {turn}: calling {a.model} ...", flush=True)
         reply, model_id, usage, native = prov.call(sent)
         print(f"[{out}] turn {turn}: answered in {time.time() - t:.0f} s, output tokens {usage.get('output_tokens')}", flush=True)
+        stop = str(usage.get("stop_reason") or "").lower()
+        if not reply.strip() and any(k in stop for k in ("max_tokens", "length")):
+            # The model spent its whole output allowance thinking and wrote no answer. Asking again would repeat
+            # this at full price, so stop the run here (nothing is scored; run.json is not written).
+            (out / "transcript.md").write_text("\n\n".join(transcript))
+            raise SystemExit(f"[{out}] STOPPED: the model used all {a.max_output_tokens} output tokens thinking and wrote "
+                             f"no answer (stop reason {usage.get('stop_reason')}). Raise --max_output_tokens or lower --effort.")
         calls.append(dict(turn=turn, model=model_id, seconds=round(time.time() - t, 1), **usage))
         history.append({"role": "assistant", "text": reply, "native": native})
         transcript.append(f"## {'ASTRA' if not a.tag else a.tag.upper()} (turn {turn})\n\n{reply}")
