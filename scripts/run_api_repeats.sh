@@ -18,7 +18,7 @@ CONDITIONS="${CONDITIONS:-A C B D F G E H}"
 RUNS="${RUNS:-1 2 3}"
 PROVIDER="${PROVIDER:-openai}"; MODEL="${MODEL:-${ASTRA_MODEL:-}}"; TAG="${TAG:-}"
 OUT="api_runs${TAG:+/$TAG}"
-ARGS=(--provider "$PROVIDER" --model "$MODEL"); [ -n "$TAG" ] && ARGS+=(--tag "$TAG")
+ARGS=(--provider "$PROVIDER" --model "$MODEL"); [ -n "$TAG" ] && ARGS+=(--tag "$TAG"); [ -n "${EFFORT:-}" ] && ARGS+=(--effort "$EFFORT")
 for C in $CONDITIONS; do
   for R in $RUNS; do
     D="${OUT}/${C}_r${R}"

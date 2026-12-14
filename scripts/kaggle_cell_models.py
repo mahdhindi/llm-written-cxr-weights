@@ -7,10 +7,12 @@
 WHICH = "fable52"          # "fable52", "gemini4" or "kimi31"
 SMOKE_TEST = True          # True: condition A, run 1 only (a few cents) to check the key and settings first
 
-MODELS = {
-    "fable52": ("anthropic",  "claude-fable-5-2",          "ANTHROPIC_API_KEY"),
-    "gemini4": ("google",     "gemini-4-carbon",            "GEMINI_API_KEY"),
-    "kimi31":  ("openrouter", "moonshotai/kimi-k3.1-pro",  "OPENROUTER_API_KEY"),
+MODELS = {   # provider, API model id, secret name, reasoning effort
+    "fable52": ("anthropic",  "claude-fable-5-2",          "ANTHROPIC_API_KEY",  "high"),
+    # Gemini at "high" thought through its whole 65,536-token output limit without answering (condition A),
+    # so it runs at its default level, "medium".
+    "gemini4": ("google",     "gemini-4-carbon",           "GEMINI_API_KEY",     "medium"),
+    "kimi31":  ("openrouter", "moonshotai/kimi-k3.1-pro",  "OPENROUTER_API_KEY", "high"),
 }
 
 import glob, os, shutil, subprocess
@@ -38,9 +40,9 @@ if not os.path.exists("runs/resnet50__abl-none__frac-1__seed-42/best.pt"):
           "not the one the GPT-6.2 runs used. Attach the earlier notebook output before the full run.")
 
 raw = [p for p in glob.glob("/kaggle/input/**/PNEUMONIA", recursive=True) if "/notebooks/" not in p][0]
-provider, model, key = MODELS[WHICH]
+provider, model, key, effort = MODELS[WHICH]
 env = dict(os.environ, PYTHONPATH="src", RAW=raw.split("/chest_xray")[0],
-           PROVIDER=provider, MODEL=model, TAG=WHICH, **{key: UserSecretsClient().get_secret(key)})
+           PROVIDER=provider, MODEL=model, TAG=WHICH, EFFORT=effort, **{key: UserSecretsClient().get_secret(key)})
 if SMOKE_TEST:
     env.update(CONDITIONS="A", RUNS="1")
 subprocess.run("bash scripts/run_api_repeats.sh", shell=True, env=env)
