@@ -292,6 +292,8 @@ class OpenRouterProvider(Provider):
         r = self.client.chat.completions.create(model=self.a.model, messages=[self.convert(m) for m in history],
                                                 max_tokens=self.a.max_output_tokens,
                                                 extra_body={"reasoning": {"effort": self.a.effort}, "usage": {"include": True}})
+        if not getattr(r, "choices", None):
+            raise RuntimeError(f"OpenRouter returned no choices: {str(getattr(r, 'error', r))[:300]}")
         ch = r.choices[0]
         u = r.usage
         return (ch.message.content or "", r.model,
@@ -317,6 +319,8 @@ def main(argv=None):
     ap.add_argument("--max_output_tokens", type=int, default=None,
                     help="default 128000 (OpenAI, OpenRouter); 64000 (Anthropic); 65536 (Google)")
     ap.add_argument("--call_timeout", type=float, default=1800, help="seconds one API call may take (Gemini)")
+    ap.add_argument("--call_retries", type=int, default=4,
+                    help="resend a turn this many times after a temporary API error (waits 1, 2, 4, 8 min)")
     ap.add_argument("--max_turns", type=int, default=30, help="safety cap on API calls (passes + protocol replies)")
     ap.add_argument("--keep_chars", type=int, default=60000)
     ap.add_argument("--head_lines", type=int, default=40)
@@ -360,7 +364,20 @@ def main(argv=None):
                 else shorten(m, a.head_lines) for i, m in enumerate(history)]
         t = time.time()
         print(f"[{out}] turn {turn}: calling {a.model} ...", flush=True)
-        reply, model_id, usage, native = prov.call(sent)
+        for attempt in range(1, a.call_retries + 2):
+            try:
+                reply, model_id, usage, native = prov.call(sent)
+                break
+            except Exception as e:                 # temporary provider/network failure: wait and resend the same turn
+                code = getattr(e, "status_code", None) or getattr(e, "code", None)
+                final = code in (400, 401, 402, 403, 404, 413, 422) or attempt > a.call_retries
+                print(f"[{out}] turn {turn}: API error (attempt {attempt}): {type(e).__name__} {code}: {str(e)[:300]}",
+                      flush=True)
+                if final:
+                    (out / "transcript.md").write_text("\n\n".join(transcript))
+                    raise
+                calls.append(dict(turn=turn, error=f"{type(e).__name__} {code}", attempt=attempt))
+                time.sleep(min(60 * 2 ** (attempt - 1), 600))
         print(f"[{out}] turn {turn}: answered in {time.time() - t:.0f} s, output tokens {usage.get('output_tokens')}", flush=True)
         stop = str(usage.get("stop_reason") or "").lower()
         if not reply.strip() and any(k in stop for k in ("max_tokens", "length")):
@@ -399,18 +416,19 @@ def main(argv=None):
             scored.append(sh(cmd)); print(scored[-1])
         if a.condition in "BDF" and not Path(f"results/written__search{passes}.json").exists() and passes:
             print(sh(["cxr.written", "search", "--reps", "100", "--passes", str(passes)]))
-    run = dict(condition=a.condition, run=a.run, model_requested=a.model, model_reported=sorted({c["model"] for c in calls}),
+    run = dict(condition=a.condition, run=a.run, model_requested=a.model, model_reported=sorted({c["model"] for c in calls if c.get("model")}),
                provider=a.provider, tag=a.tag, llm_label=llm,
                settings=dict(reasoning_effort=a.effort, max_output_tokens=a.max_output_tokens, keep_chars=a.keep_chars,
                              head_lines=a.head_lines, transport=prov.transport, notes=prov.notes),
                images_attached=[Path(p).name for p in imgs], practice_passes=passes, finished=final_file is not None,
                wall_seconds=round(time.time() - t0, 1), calls=calls,
-               tokens=dict(input=sum(c["input_tokens"] or 0 for c in calls), output=sum(c["output_tokens"] or 0 for c in calls),
+               tokens=dict(input=sum(c.get("input_tokens") or 0 for c in calls), output=sum(c.get("output_tokens") or 0 for c in calls),
                            reasoning=sum(c.get("reasoning_tokens") or 0 for c in calls),
                            cached_input=sum(c.get("cached_input_tokens") or 0 for c in calls),
                            cache_write=sum(c.get("cache_write_tokens") or 0 for c in calls)),
-               cost_usd_reported=(round(sum(c["cost_usd"] for c in calls), 4)
-                                  if calls and all(c.get("cost_usd") is not None for c in calls) else None),
+               api_errors_retried=sum(1 for c in calls if c.get("error")),
+               cost_usd_reported=(round(sum(c["cost_usd"] for c in calls if not c.get("error")), 4)
+                                  if calls and all(c.get("cost_usd") is not None for c in calls if not c.get("error")) else None),
                scoring_output=scored, scoring_ok=bool(scored) and not any("Traceback" in t or "Error" in t for t in scored))
     (out / "run.json").write_text(json.dumps(run, indent=2))
     print(f"[{out}] finished={run['finished']} passes={passes} tokens={run['tokens']} wall={run['wall_seconds']} s")
