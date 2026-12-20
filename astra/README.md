@@ -12,6 +12,7 @@
 | G write a ResNet-50 last layer | `PROMPT_G_resnet_head.md` |
 | E edit a fine-tuned ResNet-50 last layer (scores only) | `PROMPT_E_edit.md` |
 | H edit, + feature report | `PROMPT_H_edit_report.md` |
+| R readout only, on 16 fixed filters (journal version) | `PROMPT_R_readout.md` |
 
 Only the text below each prompt file's marker line is sent to the LLM.
 

@@ -113,6 +113,14 @@ def setup(cond, out, need_pass0=True, model_tag="", llm="Astra-API"):
                     + (["--probe"] if cond == "H" else [])]
         text = (body(prompt) + "\n\nAttached file resnet50_fc.txt:\n\n" + fc + "\n\nPASS 0 output:\n\n" + pass0)
         return text, [], "edit", practice, evaluate
+    if cond == "R":
+        if not Path("astra/readout/features.npz").exists():
+            print(sh(["cxr.readout", "features"]))
+        def practice(f):
+            return sh(["cxr.readout", "practice", "--readout", f, "--log", log])
+        def evaluate(f):
+            return [["cxr.readout", "evaluate", "--readout", f, "--log", log, "--llm", llm, "--tag", tag]]
+        return body("astra/PROMPT_R_readout.md"), examples(), "make_readout", practice, evaluate
     raise SystemExit(f"unknown condition {cond}")
 
 
@@ -308,7 +316,7 @@ PROVIDERS = dict(openai=OpenAIProvider, anthropic=AnthropicProvider, google=Goog
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--condition", required=True, choices=list("ABCDEFGH"))
+    ap.add_argument("--condition", required=True, choices=list("ABCDEFGHR"))
     ap.add_argument("--run", type=int, required=True)
     ap.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "openai"), choices=sorted(PROVIDERS))
     ap.add_argument("--model", default=os.environ.get("LLM_MODEL") or os.environ.get("ASTRA_MODEL"))

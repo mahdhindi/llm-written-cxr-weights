@@ -88,6 +88,8 @@ On Kaggle, paste `scripts/kaggle_cell_models.py` into a cell and set `WHICH`.
 
 **External validation (journal version).** Every final network above, unchanged, scored on the RSNA Pneumonia Detection Challenge images (adults; "Lung Opacity" vs "Normal"), with the same rivals fitted on Kermany only: `python -m cxr.external prepare --rsna <folder>`, then `score` and `bootstrap`. On Kaggle: `scripts/kaggle_cell_external.py`.
 
+**Condition R (journal version).** The LLM writes only the readout (256 weights + bias) on the 16 fixed filters of the edge-filter rival, with F's practice budget and a per-filter report (`src/cxr/readout.py`, `astra/PROMPT_R_readout.md`); runs are in `results/api_readout/`. On Kaggle: `scripts/kaggle_cell_readout.py`.
+
 **On Kaggle:** create a notebook with GPU T4, add the dataset `paultimothymooney/chest-xray-pneumonia` as input, add `OPENAI_API_KEY` under *Add-ons → Secrets*, then:
 
 ```python

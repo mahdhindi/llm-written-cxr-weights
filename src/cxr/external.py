@@ -31,9 +31,11 @@ OUT = Path("results/external")
 SOURCES = {  # results folder -> model label used in tables
     "results": None,                        # GPT-6 chat runs (Astra) and the Fable chat run, by each file's llm field
     "results/api_gpt62": "GPT-6.2",
+    "results/api_readout": "R",             # condition R runs of all three API models (model from each file's tag)
     "results/api_fable52": "Claude Fable 5.2",
     "results/api_kimi31": "Kimi K3.1 Pro",
 }
+TAG_MODEL = {"gpt62": "GPT-6.2", "fable52": "Claude Fable 5.2", "kimi31": "Kimi K3.1 Pro"}
 COND = {"zeroshot": "A", "examples": "C", "practice": "B", "examples-practice": "D", "diagnose": "F"}
 
 
@@ -79,9 +81,9 @@ def _repo_path(p, src_dir):
         return p
     parts = p.parts
     if "api_runs" in parts:
-        cand = Path(src_dir) / "api_runs" / parts[-2] / parts[-1]
-        if cand.exists():
-            return cand
+        for cand in (Path(src_dir) / "api_runs" / parts[-2] / parts[-1], Path(src_dir) / "api_runs" / Path(*parts[-3:])):
+            if cand.exists():
+                return cand
     raise FileNotFoundError(f"{p} (from {src_dir})")
 
 
@@ -115,6 +117,13 @@ def inventory():
             nets.append(dict(kind="edit", model=label or "GPT-6 (chat)", cond="H" if "_H" in f.name else "E",
                              run=int(r.group(1)) if r else 1, file=str(_repo_path(j["edit_file"], d)),
                              kermany_paper=[x for x in j["rows"] if "edited by" in x["model"]][0]["auroc"]))
+        for f in sorted(Path(d).glob("readout_*.json")):
+            if not api or "api_r" not in f.name:
+                continue
+            j = json.loads(f.read_text()); r = re.search(r"api_r(\d)", f.name)
+            tag = re.match(r"readout_([a-z]+\d+)-api_r\d\.json", f.name).group(1)
+            nets.append(dict(kind="readout", model=TAG_MODEL.get(tag, tag), cond="R", run=int(r.group(1)), file=str(_repo_path(j["readout_file"], d)),
+                             kermany_paper=[x for x in j["rows"] if x["model"].startswith("Readout written by")][0]["auroc"]))
     return pd.DataFrame(nets).drop_duplicates(["kind", "model", "cond", "run"]).reset_index(drop=True)
 
 
@@ -159,11 +168,14 @@ def cmd_score(a):
     yk = kte.label.to_numpy().astype(int)
     nets = inventory()
     print(f"[external] {len(nets)} LLM-written networks: " + ", ".join(f"{k} {v}" for k, v in nets.groupby('model').size().items()))
-    scores, rows = {}, []
+    scores, kscores, rows = {}, {}, []
     counts = _counts(len(ye), a.n_ci, seed=1)
 
-    def add(key, family, model, cond, run, s_ext, k_auc, k_paper=None, note=""):
+    def add(key, family, model, cond, run, s_ext, k_auc, k_paper=None, note="", ks=None):
         scores[key] = s_ext.astype(np.float32)
+        if ks is not None:                          # scores on the full Kermany test folder (618), for Kermany bootstraps
+            kscores[key] = np.asarray(ks, dtype=np.float32)
+            k_auc = auroc(yk, ks)
         b = _boot_aurocs(ye, s_ext.astype(np.float64), counts)
         rows.append(dict(key=key, family=family, model=model, cond=cond, run=run, kermany_auroc=k_auc, kermany_paper=k_paper,
                          rsna_auroc=auroc(ye, s_ext), rsna_ci=[float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))], note=note))
@@ -171,8 +183,8 @@ def cmd_score(a):
     # 1. LLM-written small CNNs (A-F) and the trained / data-matched CNN rivals
     for _, n in nets[nets.kind == "cnn"].iterrows():
         m = written.build(written.load_weights(n.file))
-        k = auroc(yk, cnn_scores(m, ki, kte, dev))
-        add(f"{n.model}|{n.cond}|{n.run}", "LLM", n.model, n.cond, n.run, cnn_scores(m, xi, ext, dev), k, n.kermany_paper)
+        ks = cnn_scores(m, ki, kte, dev); k = auroc(yk, ks)
+        add(f"{n.model}|{n.cond}|{n.run}", "LLM", n.model, n.cond, n.run, cnn_scores(m, xi, ext, dev), k, n.kermany_paper, ks=ks)
         print(f"  {n.model} {n.cond} r{n.run}: Kermany {k:.3f} (paper {n.kermany_paper:.3f}), RSNA {rows[-1]['rsna_auroc']:.3f}", flush=True)
     for tag, cond, label in (("", "CNN-4424", "same CNN, gradient-trained on 4,424 images"),
                              ("__practicepool", "CNN-782", "same CNN, gradient-trained on the 782 practice images")):
@@ -181,7 +193,8 @@ def cmd_score(a):
             if not ck.exists():
                 print(f"  !! missing {ck}: rival {cond} seed {seed} skipped"); continue
             m = WrittenCNN(); m.load_state_dict(torch.load(ck, map_location="cpu"))
-            add(f"rival|{cond}|{seed}", "rival", label, cond, seed, cnn_scores(m, xi, ext, dev), auroc(yk, cnn_scores(m, ki, kte, dev)))
+            ks = cnn_scores(m, ki, kte, dev)
+            add(f"rival|{cond}|{seed}", "rival", label, cond, seed, cnn_scores(m, xi, ext, dev), auroc(yk, ks), ks=ks)
 
     # 2. fixed filter banks, rule / logistic regression fitted on Kermany practice images only (as in checks.py)
     yp = kval.label.to_numpy().astype(int)
@@ -190,10 +203,15 @@ def cmd_score(a):
         fp, fk, fe = (checks.bank_features(ki, kval, bank), checks.bank_features(ki, kte, bank), checks.bank_features(xi, ext, bank))
         sel = checks.selection_rule(fp, yp)
         add(f"rival|{name}-rule|0", "rival", f"{name} filter bank + selection rule (no gradients)", f"{name}-rule", 0,
-            fe @ sel["w"], auroc(yk, fk @ sel["w"]))
+            fe @ sel["w"], auroc(yk, fk @ sel["w"]), ks=fk @ sel["w"])
         lr = checks.logreg_cv(fp, yp)
         add(f"rival|{name}-logreg|0", "rival", f"{name} filter bank + logistic regression (782 practice images)", f"{name}-logreg", 0,
-            lr["model"].decision_function(fe), auroc(yk, lr["model"].decision_function(fk)))
+            lr["model"].decision_function(fe), auroc(yk, lr["model"].decision_function(fk)), ks=lr["model"].decision_function(fk))
+        if name == "edge":
+            from .readout import load_readout
+            for _, n in nets[nets.kind == "readout"].iterrows():
+                w, b = load_readout(n.file)
+                add(f"{n.model}|R|{n.run}", "LLM", n.model, "R", n.run, fe @ w + b, auroc(yk, fk @ w + b), n.kermany_paper, ks=fk @ w + b)
         print(f"  filter bank {name}: done", flush=True)
 
     # 3. G: frozen ImageNet ResNet-50 heads and their rivals
@@ -234,6 +252,7 @@ def cmd_score(a):
     res["rsna_ci_lo"] = [c[0] for c in res.rsna_ci]; res["rsna_ci_hi"] = [c[1] for c in res.rsna_ci]
     res.drop(columns=["rsna_ci"]).to_csv(OUT / "external_rsna_per_run.csv", index=False)
     np.savez_compressed(OUT / "external_rsna_scores.npz", y=ye, **{k: v for k, v in scores.items()})
+    np.savez_compressed(OUT / "kermany_test_scores.npz", y=yk, **{k: v for k, v in kscores.items()})
     print(f"[external] {len(res)} networks scored -> {OUT}/external_rsna_per_run.csv")
 
 
@@ -259,47 +278,59 @@ def _boot_aurocs(y, s, counts):
 
 
 def cmd_bootstrap(a):
-    z = np.load(OUT / "external_rsna_scores.npz"); y = z["y"]
     res = pd.read_csv(OUT / "external_rsna_per_run.csv")
-    counts = _counts(len(y), a.n_boot, seed=0)
-    boot = {k: _boot_aurocs(y, z[k].astype(np.float64), counts) for k in res.key}
-
-    def group(model, cond):
-        ks = res[(res.model == model) & (res.cond == cond)].key.tolist()
-        return np.mean([boot[k] for k in ks], 0), np.mean([auroc(y, z[k]) for k in ks]), len(ks)
-
+    sites = {"RSNA": np.load(OUT / "external_rsna_scores.npz")}
+    if (OUT / "kermany_test_scores.npz").exists():
+        sites["Kermany"] = np.load(OUT / "kermany_test_scores.npz")
     comps = []
-    def compare(name, m1, c1, m2, c2):
-        if not ((res.model == m1) & (res.cond == c1)).any() or not ((res.model == m2) & (res.cond == c2)).any():
-            return
-        b1, v1, n1 = group(m1, c1); b2, v2, n2 = group(m2, c2); d = b1 - b2
-        comps.append(dict(comparison=name, a=f"{m1} {c1} (mean of {n1})", b=f"{m2} {c2} (mean of {n2})", auroc_a=v1, auroc_b=v2,
-                          delta=v1 - v2, ci_lo=float(np.percentile(d, 2.5)), ci_hi=float(np.percentile(d, 97.5)),
-                          p_le_0=float((d <= 0).mean())))
+    for site, z in sites.items():
+        y = z["y"]; keys = [k for k in res.key if k in z.files]
+        counts = _counts(len(y), a.n_boot, seed=0)
+        boot = {k: _boot_aurocs(y, z[k].astype(np.float64), counts) for k in keys}
 
-    llm = sorted(res[res.family == "LLM"].model.unique())
-    r = res[res.family == "rival"]
-    cnn782, cnn4424 = r[r.cond == "CNN-782"].model.iloc[0], r[r.cond == "CNN-4424"].model.iloc[0]
-    for m in llm:
-        for c in "ACBDF":
-            compare(f"{c} vs data-matched CNN", m, c, cnn782, "CNN-782")
-            compare(f"{c} vs fully trained CNN", m, c, cnn4424, "CNN-4424")
-            compare(f"{c} vs edge filters + rule", m, c, r[r.cond == "edge-rule"].model.iloc[0], "edge-rule")
-        compare("G vs selection rule", m, "G", r[r.cond == "G-rule"].model.iloc[0], "G-rule")
-        compare("G vs probe (782)", m, "G", r[r.cond == "G-probe782"].model.iloc[0], "G-probe782")
-        compare("G vs probe (4,424)", m, "G", r[r.cond == "G-probe4424"].model.iloc[0], "G-probe4424")
-        for c in "EH":
-            compare(f"{c} vs unedited", m, c, r[r.cond == "unedited"].model.iloc[0], "unedited")
-            compare(f"{c} vs re-trained layer", m, c, r[r.cond == "retrained-layer"].model.iloc[0], "retrained-layer")
+        def group(model, cond):
+            ks = [k for k in res[(res.model == model) & (res.cond == cond)].key if k in boot]
+            if not ks:
+                return None
+            return np.mean([boot[k] for k in ks], 0), np.mean([auroc(y, z[k]) for k in ks]), len(ks)
+
+        def compare(name, m1, c1, m2, c2):
+            g1, g2 = group(m1, c1), group(m2, c2)
+            if g1 is None or g2 is None:
+                return
+            (b1, v1, n1), (b2, v2, n2) = g1, g2; d = b1 - b2
+            comps.append(dict(site=site, n=len(y), comparison=name, a=f"{m1} {c1} (mean of {n1})", b=f"{m2} {c2} (mean of {n2})",
+                              auroc_a=v1, auroc_b=v2, delta=v1 - v2, ci_lo=float(np.percentile(d, 2.5)),
+                              ci_hi=float(np.percentile(d, 97.5)), p_le_0=float((d <= 0).mean())))
+
+        llm = sorted(res[res.family == "LLM"].model.unique())
+        r = res[res.family == "rival"]
+        def rival(c):
+            return r[r.cond == c].model.iloc[0] if (r.cond == c).any() else None
+        for m in llm:
+            for c in "ACBDF":
+                compare(f"{c} vs data-matched CNN", m, c, rival("CNN-782"), "CNN-782")
+                compare(f"{c} vs fully trained CNN", m, c, rival("CNN-4424"), "CNN-4424")
+                compare(f"{c} vs edge filters + rule", m, c, rival("edge-rule"), "edge-rule")
+            compare("R vs edge filters + rule", m, "R", rival("edge-rule"), "edge-rule")
+            compare("R vs edge filters + logistic regression", m, "R", rival("edge-logreg"), "edge-logreg")
+            compare("R vs own network (F)", m, "R", m, "F")
+            compare("G vs selection rule", m, "G", rival("G-rule"), "G-rule")
+            compare("G vs probe (782)", m, "G", rival("G-probe782"), "G-probe782")
+            compare("G vs probe (4,424)", m, "G", rival("G-probe4424"), "G-probe4424")
+            for c in "EH":
+                compare(f"{c} vs unedited", m, c, rival("unedited"), "unedited")
+                compare(f"{c} vs re-trained layer", m, c, rival("retrained-layer"), "retrained-layer")
     out = pd.DataFrame(comps)
     out.to_csv(OUT / "external_rsna_bootstrap.csv", index=False)
-    lines = [f"# Paired bootstraps on RSNA (n = {len(y)}; {a.n_boot} resamples, seed 0). Runs of one condition are averaged "
-             "within each resample.\n", "| Comparison | A | B | AUROC A | AUROC B | Difference [95% CI] | Share of resamples with difference <= 0 |",
-             "|---|---|---|---|---|---|---|"]
+    lines = [f"# Paired bootstraps ({a.n_boot} resamples, seed 0). Runs of one condition are averaged within each resample.\n",
+             "| Site | Comparison | A | B | AUROC A | AUROC B | Difference [95% CI] | Share of resamples with difference <= 0 |",
+             "|---|---|---|---|---|---|---|---|"]
     for _, c in out.iterrows():
-        lines.append(f"| {c.comparison} | {c.a} | {c.b} | {c.auroc_a:.3f} | {c.auroc_b:.3f} | {c.delta:+.3f} [{c.ci_lo:+.3f}, {c.ci_hi:+.3f}] | {c.p_le_0:.3f} |")
+        lines.append(f"| {c.site} (n = {c.n}) | {c.comparison} | {c.a} | {c.b} | {c.auroc_a:.3f} | {c.auroc_b:.3f} | "
+                     f"{c.delta:+.3f} [{c.ci_lo:+.3f}, {c.ci_hi:+.3f}] | {c.p_le_0:.3f} |")
     (OUT / "external_rsna_bootstrap.md").write_text("\n".join(lines) + "\n")
-    print("\n".join(lines))
+    print("\n".join(lines[:3] + [l for l in lines[3:] if "| R vs" in l]))
 
 
 def main(argv=None):
