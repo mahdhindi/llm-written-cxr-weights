@@ -3,22 +3,29 @@ import numpy as np
 import math
 
 def edit(weight, bias):
-    """Pass 1 core with stronger normal-image evidence."""
-    new_weight = np.zeros_like(weight)
+    """Test a near-dominant 60-feature high-separation core."""
+    new_weight = weight.copy()
 
-    pneumonia_high = [
-        2004, 1764, 768, 789, 1813, 1739, 104, 584,
-        1017, 1628, 2031, 820, 268, 339, 1902, 926,
-        269, 629, 1338, 242, 2023, 829, 167, 1259,
+    disagreements = [
+        51, 205, 251, 391, 520, 809, 851, 947, 1186, 1298,
+        1346, 1363, 1558, 1611, 1615, 1667, 1774, 1876, 1958,
+        659, 679, 752, 920, 1193, 1402
     ]
-    normal_high = [
-        136, 1385, 499, 1249, 1399, 1808, 1171, 1878,
-        384, 73, 781, 1823, 712, 1894, 565, 1631,
-        811, 1269, 1044, 97,
+    new_weight[disagreements] = 0.0
+
+    strongest_pneumonia = [
+        2004, 1764, 768, 789, 1813, 1739, 104, 584, 1017, 1628,
+        2031, 820, 268, 339, 1902, 926, 269, 629, 1338, 242,
+        2023, 829, 167, 1259, 588, 1457, 1554, 438, 402, 2028
+    ]
+    strongest_normal = [
+        136, 1385, 499, 1249, 1399, 1808, 1171, 384, 1878, 73,
+        781, 712, 1823, 1894, 565, 1269, 811, 1631, 1044, 97,
+        415, 1633, 573, 899, 460, 1722, 114, 1805, 1746, 1000
     ]
 
-    new_weight[pneumonia_high] = 0.30
-    new_weight[normal_high] = -0.30
+    new_weight[strongest_pneumonia] *= 40.0
+    new_weight[strongest_normal] *= 40.0
 
-    new_bias = -1.5
+    new_bias = bias - 8.0
     return new_weight, new_bias
