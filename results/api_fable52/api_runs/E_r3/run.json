@@ -1,0 +1,81 @@
+{
+  "condition": "E",
+  "run": 3,
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+    "claude-fable-5-2"
+  ],
+  "provider": "anthropic",
+  "tag": "fable52",
+  "llm_label": "fable52-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 64000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "Anthropic Messages API (streamed), adaptive thinking, effort via output_config, automatic prompt caching, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 3,
+  "finished": true,
+  "wall_seconds": 316.3,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "claude-fable-5-2",
+      "seconds": 75.1,
+      "input_tokens": 21250,
+      "output_tokens": 7262,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 21246,
+      "cache_write_tokens": 0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 1,
+      "model": "claude-fable-5-2",
+      "seconds": 58.7,
+      "input_tokens": 25979,
+      "output_tokens": 5232,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 21246,
+      "cache_write_tokens": 4729,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 2,
+      "model": "claude-fable-5-2",
+      "seconds": 103.4,
+      "input_tokens": 30710,
+      "output_tokens": 9550,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 25975,
+      "cache_write_tokens": 4731,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 3,
+      "model": "claude-fable-5-2",
+      "seconds": 49.5,
+      "input_tokens": 35850,
+      "output_tokens": 4933,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 30706,
+      "cache_write_tokens": 5140,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "tokens": {
+    "input": 113789,
+    "output": 26977,
+    "reasoning": 0,
+    "cached_input": 99173,
+    "cache_write": 14600
+  },
+  "cost_usd_reported": null,
+  "scoring_output": [
+    "# Condition E_fable52-api_r3: LLM edit of the trained ResNet-50's final layer (scoring half of the official test folder (patients not in the practice half), n = 312; size-matched pairs within it: 72 images)\n\n| Model | How | Test AUROC [95% CI] | Accuracy | Sensitivity | Specificity | Balanced acc. | Size-matched AUROC |\n|---|---|---|---|---|---|---|---|\n| ResNet-50, trained (unedited) | gradient descent, A1 protocol, seed 42 | 0.965 [0.942, 0.983] | 0.763 | 0.995 | 0.354 | 0.674 | 0.910 |\n| ResNet-50 + threshold moved on practice set | rival: one number changed (threshold 0.999, Youden on the 306 practice images) | 0.965 [0.942, 0.983] | 0.904 | 0.920 | 0.876 | 0.898 | 0.910 |\n| ResNet-50 edited by fable52-API | no gradients; 0 of 2,048 weights changed, bias +0.018 -> -6.582 | 0.965 [0.942, 0.983] | 0.913 | 0.935 | 0.876 | 0.905 | 0.910 |"
+  ],
+  "scoring_ok": true
+}

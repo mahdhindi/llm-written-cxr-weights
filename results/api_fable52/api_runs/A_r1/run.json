@@ -1,0 +1,48 @@
+{
+  "condition": "A",
+  "run": 1,
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+    "claude-fable-5-2"
+  ],
+  "provider": "anthropic",
+  "tag": "fable52",
+  "llm_label": "fable52-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 64000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "Anthropic Messages API (streamed), adaptive thinking, effort via output_config, automatic prompt caching, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 0,
+  "finished": true,
+  "wall_seconds": 461.3,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "claude-fable-5-2",
+      "seconds": 429.6,
+      "input_tokens": 1655,
+      "output_tokens": 40574,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 1651,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "tokens": {
+    "input": 1655,
+    "output": 40574,
+    "reasoning": 0,
+    "cached_input": 0,
+    "cache_write": 1651
+  },
+  "cost_usd_reported": null,
+  "scoring_output": [
+    "[written:astra-zeroshot-fable52-api_r1] TEST n=618  AUROC 0.8344  accuracy 0.7379  sensitivity 0.7054  specificity 0.7922  -> results/written__astra-zeroshot-fable52-api_r1.json"
+  ],
+  "scoring_ok": true
+}

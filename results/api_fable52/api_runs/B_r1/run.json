@@ -1,0 +1,202 @@
+{
+  "condition": "B",
+  "run": 1,
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+    "claude-fable-5-2"
+  ],
+  "provider": "anthropic",
+  "tag": "fable52",
+  "llm_label": "fable52-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 64000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "Anthropic Messages API (streamed), adaptive thinking, effort via output_config, automatic prompt caching, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 14,
+  "finished": true,
+  "wall_seconds": 3314.2,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "claude-fable-5-2",
+      "seconds": 271.7,
+      "input_tokens": 2065,
+      "output_tokens": 26322,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 2061,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 1,
+      "model": "claude-fable-5-2",
+      "seconds": 165.9,
+      "input_tokens": 10616,
+      "output_tokens": 15522,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 2061,
+      "cache_write_tokens": 8551,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 2,
+      "model": "claude-fable-5-2",
+      "seconds": 97.6,
+      "input_tokens": 17281,
+      "output_tokens": 10012,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 10612,
+      "cache_write_tokens": 6665,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 3,
+      "model": "claude-fable-5-2",
+      "seconds": 89.2,
+      "input_tokens": 24092,
+      "output_tokens": 9092,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 17277,
+      "cache_write_tokens": 6811,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 4,
+      "model": "claude-fable-5-2",
+      "seconds": 246.4,
+      "input_tokens": 31052,
+      "output_tokens": 22329,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 24088,
+      "cache_write_tokens": 6960,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 5,
+      "model": "claude-fable-5-2",
+      "seconds": 52.3,
+      "input_tokens": 38107,
+      "output_tokens": 5795,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 31048,
+      "cache_write_tokens": 7055,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 6,
+      "model": "claude-fable-5-2",
+      "seconds": 131.7,
+      "input_tokens": 45140,
+      "output_tokens": 12568,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 38103,
+      "cache_write_tokens": 7033,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 7,
+      "model": "claude-fable-5-2",
+      "seconds": 158.3,
+      "input_tokens": 52361,
+      "output_tokens": 15173,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 45136,
+      "cache_write_tokens": 7221,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 8,
+      "model": "claude-fable-5-2",
+      "seconds": 48.7,
+      "input_tokens": 59556,
+      "output_tokens": 5511,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 52357,
+      "cache_write_tokens": 7195,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 9,
+      "model": "claude-fable-5-2",
+      "seconds": 41.7,
+      "input_tokens": 66598,
+      "output_tokens": 4986,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 59552,
+      "cache_write_tokens": 7042,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 10,
+      "model": "claude-fable-5-2",
+      "seconds": 48.6,
+      "input_tokens": 73906,
+      "output_tokens": 5550,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 66594,
+      "cache_write_tokens": 7308,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 11,
+      "model": "claude-fable-5-2",
+      "seconds": 66.8,
+      "input_tokens": 80986,
+      "output_tokens": 7476,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73902,
+      "cache_write_tokens": 7080,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 12,
+      "model": "claude-fable-5-2",
+      "seconds": 57.3,
+      "input_tokens": 88478,
+      "output_tokens": 6602,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 80982,
+      "cache_write_tokens": 7492,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 13,
+      "model": "claude-fable-5-2",
+      "seconds": 92.1,
+      "input_tokens": 95976,
+      "output_tokens": 9737,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 88474,
+      "cache_write_tokens": 7498,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 14,
+      "model": "claude-fable-5-2",
+      "seconds": 65.1,
+      "input_tokens": 103490,
+      "output_tokens": 7295,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 95972,
+      "cache_write_tokens": 7514,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "tokens": {
+    "input": 789704,
+    "output": 163970,
+    "reasoning": 0,
+    "cached_input": 686158,
+    "cache_write": 103486
+  },
+  "cost_usd_reported": null,
+  "scoring_output": [
+    "[written:astra-practice-fable52-api_r1] TEST n=618  AUROC 0.8781  accuracy 0.8220  sensitivity 0.8398  specificity 0.7922  -> results/written__astra-practice-fable52-api_r1.json"
+  ],
+  "scoring_ok": true
+}

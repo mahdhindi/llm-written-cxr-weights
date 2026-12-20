@@ -1,0 +1,8 @@
+OK: api_runs/kimi31/D_r2/pass_21.py -> 5,569 parameters, all shapes correct, all finite.
+  conv1.weight   (16, 1, 5, 5)    min -0.5000  max +0.5000  mean +0.0000
+  conv1.bias     (16,)            min +0.0000  max +0.0000  mean +0.0000
+  conv2.weight   (32, 16, 3, 3)   min -0.2500  max +0.1250  mean -0.0002
+  conv2.bias     (32,)            min +0.0000  max +0.0300  mean +0.0016
+  fc.weight      (1, 512)         min -2.0000  max +100.0000  mean +1.5615
+  fc.bias        (1,)             min -5.7000  max -5.7000  mean -5.7000
+budget exhausted: 20/20 practice passes already used (api_runs/kimi31/D_r2/practice_log.jsonl)

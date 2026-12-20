@@ -1,0 +1,103 @@
+{
+  "condition": "E",
+  "run": 2,
+  "model_requested": "moonshotai/kimi-k3.1-pro",
+  "model_reported": [
+    "moonshotai/kimi-k3.1-pro"
+  ],
+  "provider": "openrouter",
+  "tag": "kimi31",
+  "llm_label": "kimi31-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenRouter chat completions (OpenAI-compatible), reasoning effort high, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 5,
+  "finished": true,
+  "wall_seconds": 152.4,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 25.4,
+      "input_tokens": 19943,
+      "output_tokens": 5113,
+      "reasoning_tokens": 4971,
+      "cached_input_tokens": 0,
+      "cost_usd": 0.06735184,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 1,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 13.7,
+      "input_tokens": 23591,
+      "output_tokens": 2690,
+      "reasoning_tokens": 2502,
+      "cached_input_tokens": 0,
+      "cost_usd": 0.074082,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 2,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 9.1,
+      "input_tokens": 27279,
+      "output_tokens": 936,
+      "reasoning_tokens": 744,
+      "cached_input_tokens": 23552,
+      "cost_usd": 0.0215244,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 3,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 11.9,
+      "input_tokens": 30971,
+      "output_tokens": 1540,
+      "reasoning_tokens": 1369,
+      "cached_input_tokens": 27264,
+      "cost_usd": 0.0282668,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 4,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 20.6,
+      "input_tokens": 34642,
+      "output_tokens": 2971,
+      "reasoning_tokens": 2792,
+      "cached_input_tokens": 30912,
+      "cost_usd": 0.0433524,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 5,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 21.9,
+      "input_tokens": 38321,
+      "output_tokens": 3121,
+      "reasoning_tokens": 2766,
+      "cached_input_tokens": 34624,
+      "cost_usd": 0.0455288,
+      "stop_reason": "stop"
+    }
+  ],
+  "tokens": {
+    "input": 174747,
+    "output": 16371,
+    "reasoning": 15144,
+    "cached_input": 116352,
+    "cache_write": 0
+  },
+  "cost_usd_reported": 0.2801,
+  "scoring_output": [
+    "# Condition E_kimi31-api_r2: LLM edit of the trained ResNet-50's final layer (scoring half of the official test folder (patients not in the practice half), n = 312; size-matched pairs within it: 72 images)\n\n| Model | How | Test AUROC [95% CI] | Accuracy | Sensitivity | Specificity | Balanced acc. | Size-matched AUROC |\n|---|---|---|---|---|---|---|---|\n| ResNet-50, trained (unedited) | gradient descent, A1 protocol, seed 42 | 0.965 [0.942, 0.983] | 0.763 | 0.995 | 0.354 | 0.674 | 0.910 |\n| ResNet-50 + threshold moved on practice set | rival: one number changed (threshold 0.999, Youden on the 306 practice images) | 0.965 [0.942, 0.983] | 0.904 | 0.920 | 0.876 | 0.898 | 0.910 |\n| ResNet-50 edited by kimi31-API | no gradients; 0 of 2,048 weights changed, bias +0.018 -> -6.732 | 0.965 [0.942, 0.983] | 0.910 | 0.930 | 0.876 | 0.903 | 0.910 |"
+  ],
+  "scoring_ok": true
+}

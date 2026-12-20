@@ -1,0 +1,268 @@
+{
+  "condition": "G",
+  "run": 3,
+  "model_requested": "moonshotai/kimi-k3.1-pro",
+  "model_reported": [
+    "moonshotai/kimi-k3.1-pro"
+  ],
+  "provider": "openrouter",
+  "tag": "kimi31",
+  "llm_label": "kimi31-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenRouter chat completions (OpenAI-compatible), reasoning effort high, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 20,
+  "finished": true,
+  "wall_seconds": 496.5,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 18.7,
+      "input_tokens": 68803,
+      "output_tokens": 1930,
+      "reasoning_tokens": 1521,
+      "cached_input_tokens": 64512,
+      "cost_usd": 0.0407844,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 1,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 13.5,
+      "input_tokens": 136840,
+      "output_tokens": 1015,
+      "reasoning_tokens": 647,
+      "cached_input_tokens": 67968,
+      "cost_usd": 0.1614876,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 2,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 22.4,
+      "input_tokens": 137742,
+      "output_tokens": 2401,
+      "reasoning_tokens": 2031,
+      "cached_input_tokens": 67968,
+      "cost_usd": 0.1771516,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 3,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 22.8,
+      "input_tokens": 138646,
+      "output_tokens": 2663,
+      "reasoning_tokens": 2132,
+      "cached_input_tokens": 67968,
+      "cost_usd": 0.1815796,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 4,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 9.8,
+      "input_tokens": 139711,
+      "output_tokens": 972,
+      "reasoning_tokens": 512,
+      "cached_input_tokens": 67968,
+      "cost_usd": 0.1667996,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 5,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 11.5,
+      "input_tokens": 140705,
+      "output_tokens": 713,
+      "reasoning_tokens": 268,
+      "cached_input_tokens": 0,
+      "cost_usd": 0.28854,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 6,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 28.5,
+      "input_tokens": 141684,
+      "output_tokens": 2502,
+      "reasoning_tokens": 1799,
+      "cached_input_tokens": 64512,
+      "cost_usd": 0.1922664,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 7,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 10.1,
+      "input_tokens": 142921,
+      "output_tokens": 784,
+      "reasoning_tokens": 151,
+      "cached_input_tokens": 73728,
+      "cost_usd": 0.1609716,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 8,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 11.1,
+      "input_tokens": 144088,
+      "output_tokens": 1371,
+      "reasoning_tokens": 741,
+      "cached_input_tokens": 67968,
+      "cost_usd": 0.1795436,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 9,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 14.3,
+      "input_tokens": 145252,
+      "output_tokens": 1938,
+      "reasoning_tokens": 1035,
+      "cached_input_tokens": 73728,
+      "cost_usd": 0.1771736,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 10,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 12.3,
+      "input_tokens": 146689,
+      "output_tokens": 1378,
+      "reasoning_tokens": 552,
+      "cached_input_tokens": 73728,
+      "cost_usd": 0.1744476,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 11,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 11.8,
+      "input_tokens": 148049,
+      "output_tokens": 1559,
+      "reasoning_tokens": 754,
+      "cached_input_tokens": 73728,
+      "cost_usd": 0.1789776,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 12,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 21.2,
+      "input_tokens": 149388,
+      "output_tokens": 2734,
+      "reasoning_tokens": 1660,
+      "cached_input_tokens": 73728,
+      "cost_usd": 0.1934056,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 13,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 15.9,
+      "input_tokens": 150996,
+      "output_tokens": 1898,
+      "reasoning_tokens": 912,
+      "cached_input_tokens": 73728,
+      "cost_usd": 0.1882616,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 14,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 13.7,
+      "input_tokens": 152516,
+      "output_tokens": 1604,
+      "reasoning_tokens": 619,
+      "cached_input_tokens": 73728,
+      "cost_usd": 0.1883616,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 15,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 23.9,
+      "input_tokens": 154035,
+      "output_tokens": 3391,
+      "reasoning_tokens": 2330,
+      "cached_input_tokens": 82944,
+      "cost_usd": 0.1926808,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 16,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 14.1,
+      "input_tokens": 155630,
+      "output_tokens": 2053,
+      "reasoning_tokens": 868,
+      "cached_input_tokens": 82944,
+      "cost_usd": 0.1824908,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 17,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 8.7,
+      "input_tokens": 157349,
+      "output_tokens": 993,
+      "reasoning_tokens": 3,
+      "cached_input_tokens": 82944,
+      "cost_usd": 0.1753288,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 18,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 21.8,
+      "input_tokens": 158873,
+      "output_tokens": 3507,
+      "reasoning_tokens": 2321,
+      "cached_input_tokens": 82944,
+      "cost_usd": 0.2035168,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 19,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 24.7,
+      "input_tokens": 160593,
+      "output_tokens": 3812,
+      "reasoning_tokens": 2686,
+      "cached_input_tokens": 82944,
+      "cost_usd": 0.2100068,
+      "stop_reason": "stop"
+    },
+    {
+      "turn": 20,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 21.8,
+      "input_tokens": 162253,
+      "output_tokens": 3531,
+      "reasoning_tokens": 1905,
+      "cached_input_tokens": 92160,
+      "cost_usd": 0.193928,
+      "stop_reason": "stop"
+    }
+  ],
+  "tokens": {
+    "input": 3032763,
+    "output": 42749,
+    "reasoning": 25447,
+    "cached_input": 1491840,
+    "cache_write": 0
+  },
+  "cost_usd_reported": 3.8077,
+  "scoring_output": [
+    "# Condition G: linear head on a frozen ImageNet ResNet-50 (official test folder, n = 618)\n\n| Head on frozen ImageNet ResNet-50 | How | Test AUROC [95% CI] | Sens. | Spec. | Features used | Size-matched AUROC (140 img) |\n|---|---|---|---|---|---|---|\n| Head written by kimi31-API | no training; 20 practice passes + feature report | 0.887 [0.859, 0.910] | 0.894 | 0.610 | 104 | 0.755 |\n| Selection rule (mechanical rival) | top-32 features by separation on the 782 practice images seen; no gradients | 0.883 [0.853, 0.905] | 0.817 | 0.801 | 32 | 0.669 |\n| Linear probe (trained) | logistic regression on 4,424 training images, C=0.01 chosen on practice; fit 0.8 s | 0.947 [0.926, 0.963] | 0.992 | 0.532 | 2047 | 0.862 |\n| Best of 20 random heads | matched random search, 100 repetitions: median [5th-95th pct]; max 0.800; share >= Astra 0% | 0.683 [0.579, 0.786] | | | 2048 | 0.575 (median) |"
+  ],
+  "scoring_ok": true
+}

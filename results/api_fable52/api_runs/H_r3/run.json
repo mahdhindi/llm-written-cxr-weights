@@ -1,0 +1,125 @@
+{
+  "condition": "H",
+  "run": 3,
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+    "claude-fable-5-2"
+  ],
+  "provider": "anthropic",
+  "tag": "fable52",
+  "llm_label": "fable52-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 64000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "Anthropic Messages API (streamed), adaptive thinking, effort via output_config, automatic prompt caching, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 7,
+  "finished": true,
+  "wall_seconds": 656.4,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "claude-fable-5-2",
+      "seconds": 164.2,
+      "input_tokens": 90507,
+      "output_tokens": 15848,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 90503,
+      "cache_write_tokens": 0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 1,
+      "model": "claude-fable-5-2",
+      "seconds": 50.7,
+      "input_tokens": 164410,
+      "output_tokens": 5945,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 90503,
+      "cache_write_tokens": 73903,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 2,
+      "model": "claude-fable-5-2",
+      "seconds": 55.1,
+      "input_tokens": 166408,
+      "output_tokens": 5522,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 90503,
+      "cache_write_tokens": 75901,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 3,
+      "model": "claude-fable-5-2",
+      "seconds": 96.4,
+      "input_tokens": 168938,
+      "output_tokens": 9818,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 90503,
+      "cache_write_tokens": 78431,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 4,
+      "model": "claude-fable-5-2",
+      "seconds": 79.5,
+      "input_tokens": 172065,
+      "output_tokens": 8034,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 90503,
+      "cache_write_tokens": 81558,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 5,
+      "model": "claude-fable-5-2",
+      "seconds": 61.2,
+      "input_tokens": 175136,
+      "output_tokens": 6969,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 90503,
+      "cache_write_tokens": 84629,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 6,
+      "model": "claude-fable-5-2",
+      "seconds": 63.0,
+      "input_tokens": 178575,
+      "output_tokens": 6426,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 90503,
+      "cache_write_tokens": 88068,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 7,
+      "model": "claude-fable-5-2",
+      "seconds": 31.9,
+      "input_tokens": 181593,
+      "output_tokens": 3540,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 90503,
+      "cache_write_tokens": 91086,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "tokens": {
+    "input": 1297632,
+    "output": 62102,
+    "reasoning": 0,
+    "cached_input": 724024,
+    "cache_write": 573576
+  },
+  "cost_usd_reported": null,
+  "scoring_output": [
+    "# Condition H_fable52-api_r3: LLM edit of the trained ResNet-50's final layer (scoring half of the official test folder (patients not in the practice half), n = 312; size-matched pairs within it: 72 images)\n\n| Model | How | Test AUROC [95% CI] | Accuracy | Sensitivity | Specificity | Balanced acc. | Size-matched AUROC |\n|---|---|---|---|---|---|---|---|\n| ResNet-50, trained (unedited) | gradient descent, A1 protocol, seed 42 | 0.965 [0.942, 0.983] | 0.763 | 0.995 | 0.354 | 0.674 | 0.910 |\n| ResNet-50 + threshold moved on practice set | rival: one number changed (threshold 0.999, Youden on the 306 practice images) | 0.965 [0.942, 0.983] | 0.904 | 0.920 | 0.876 | 0.898 | 0.910 |\n| ResNet-50 edited by fable52-API | no gradients; 2048 of 2,048 weights changed, bias +0.018 -> -3.000 | 0.974 [0.952, 0.990] | 0.923 | 0.930 | 0.912 | 0.921 | 0.919 |\n| Last layer re-trained on the practice images | rival: logistic regression on the same 306 practice images (C=1.0 by 5-fold CV); gradient-based | 0.982 [0.966, 0.994] | 0.955 | 0.970 | 0.929 | 0.950 | 0.927 |"
+  ],
+  "scoring_ok": true
+}

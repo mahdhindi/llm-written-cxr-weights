@@ -1,0 +1,147 @@
+{
+  "condition": "G",
+  "run": 3,
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+    "claude-fable-5-2"
+  ],
+  "provider": "anthropic",
+  "tag": "fable52",
+  "llm_label": "fable52-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 64000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "Anthropic Messages API (streamed), adaptive thinking, effort via output_config, automatic prompt caching, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 9,
+  "finished": true,
+  "wall_seconds": 1317.4,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "claude-fable-5-2",
+      "seconds": 57.9,
+      "input_tokens": 73363,
+      "output_tokens": 6428,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 1,
+      "model": "claude-fable-5-2",
+      "seconds": 59.7,
+      "input_tokens": 146717,
+      "output_tokens": 6698,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 73354,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 2,
+      "model": "claude-fable-5-2",
+      "seconds": 170.0,
+      "input_tokens": 148937,
+      "output_tokens": 18386,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 75574,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 3,
+      "model": "claude-fable-5-2",
+      "seconds": 378.9,
+      "input_tokens": 151844,
+      "output_tokens": 39811,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 78481,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 4,
+      "model": "claude-fable-5-2",
+      "seconds": 54.4,
+      "input_tokens": 155169,
+      "output_tokens": 6057,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 155165,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 5,
+      "model": "claude-fable-5-2",
+      "seconds": 75.5,
+      "input_tokens": 158151,
+      "output_tokens": 8003,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 84788,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 6,
+      "model": "claude-fable-5-2",
+      "seconds": 168.6,
+      "input_tokens": 160905,
+      "output_tokens": 18021,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 87542,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 7,
+      "model": "claude-fable-5-2",
+      "seconds": 72.5,
+      "input_tokens": 164119,
+      "output_tokens": 8518,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 90756,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 8,
+      "model": "claude-fable-5-2",
+      "seconds": 112.8,
+      "input_tokens": 167047,
+      "output_tokens": 11577,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 93684,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 9,
+      "model": "claude-fable-5-2",
+      "seconds": 78.3,
+      "input_tokens": 170011,
+      "output_tokens": 8920,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 73359,
+      "cache_write_tokens": 96648,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "tokens": {
+    "input": 1496263,
+    "output": 132419,
+    "reasoning": 0,
+    "cached_input": 660231,
+    "cache_write": 835992
+  },
+  "cost_usd_reported": null,
+  "scoring_output": [
+    "# Condition G: linear head on a frozen ImageNet ResNet-50 (official test folder, n = 618)\n\n| Head on frozen ImageNet ResNet-50 | How | Test AUROC [95% CI] | Sens. | Spec. | Features used | Size-matched AUROC (140 img) |\n|---|---|---|---|---|---|---|\n| Head written by fable52-API | no training; 9 practice passes + feature report | 0.894 [0.864, 0.916] | 0.935 | 0.511 | 63 | 0.743 |\n| Selection rule (mechanical rival) | top-32 features by separation on the 782 practice images seen; no gradients | 0.883 [0.853, 0.905] | 0.817 | 0.801 | 32 | 0.669 |\n| Linear probe (trained) | logistic regression on 4,424 training images, C=0.01 chosen on practice; fit 0.8 s | 0.947 [0.926, 0.963] | 0.992 | 0.532 | 2047 | 0.862 |\n| Best of 9 random heads | matched random search, 100 repetitions: median [5th-95th pct]; max 0.787; share >= Astra 0% | 0.656 [0.538, 0.750] | | | 2048 | 0.548 (median) |"
+  ],
+  "scoring_ok": true
+}

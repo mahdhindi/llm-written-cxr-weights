@@ -1,0 +1,91 @@
+# weights_zeroshot.py
+import numpy as np
+import math
+
+
+def make_weights():
+    """Pass 9: test local DoG and edge evidence without brightness high-pass."""
+
+    conv1_w = np.zeros((16, 1, 5, 5), dtype=np.float64)
+    conv1_b = np.zeros(16, dtype=np.float64)
+    conv2_w = np.zeros((32, 16, 3, 3), dtype=np.float64)
+    conv2_b = np.zeros(32, dtype=np.float64)
+    fc_w = np.zeros((1, 512), dtype=np.float64)
+    fc_b = np.zeros(1, dtype=np.float64)
+
+    def gaussian5(sigma):
+        k = np.zeros((5, 5), dtype=np.float64)
+        for r in range(5):
+            for c in range(5):
+                y, x = r - 2, c - 2
+                k[r, c] = math.exp(-(x * x + y * y) / (2.0 * sigma * sigma))
+        return k / np.sum(k)
+
+    def put1(channel, kernel):
+        conv1_w[channel, 0, :, :] = kernel
+
+    dog_small = 3.0 * (gaussian5(0.65) - gaussian5(1.60))
+    dog_large = 3.0 * (gaussian5(0.85) - gaussian5(1.90))
+    put1(2, dog_small)
+    put1(3, -dog_small)
+    put1(12, dog_large)
+    put1(13, -dog_large)
+
+    g = gaussian5(1.0)
+    gx = np.zeros((5, 5), dtype=np.float64)
+    gy = np.zeros((5, 5), dtype=np.float64)
+    for r in range(5):
+        for c in range(5):
+            x, y = c - 2, r - 2
+            gx[r, c] = -2.0 * x * g[r, c]
+            gy[r, c] = -2.0 * y * g[r, c]
+    put1(4, gx)
+    put1(5, -gx)
+    put1(6, gy)
+    put1(7, -gy)
+    put1(8, math.sqrt(2.0) * (gx + gy))
+    put1(9, -math.sqrt(2.0) * (gx + gy))
+    put1(10, math.sqrt(2.0) * (gx - gy))
+    put1(11, -math.sqrt(2.0) * (gx - gy))
+
+    smooth = np.zeros((3, 3), dtype=np.float64)
+    for r in range(3):
+        for c in range(3):
+            y, x = r - 1, c - 1
+            smooth[r, c] = math.exp(-(x * x + y * y) / (2.0 * 0.8 * 0.8))
+    smooth /= np.sum(smooth)
+
+    def add_smoothed(out_channel, in_channel, scale):
+        conv2_w[out_channel, in_channel, :, :] += scale * smooth
+
+    for inch in (2, 12):
+        add_smoothed(2, inch, 0.5)
+    for inch in range(4, 12):
+        add_smoothed(4, inch, 0.125)
+    for inch in (2, 3, 12, 13):
+        add_smoothed(5, inch, 0.25)
+
+    lung_map = np.array([
+        [0.00, 0.40, 0.40, 0.00],
+        [0.80, 1.00, 1.00, 0.80],
+        [1.00, 0.60, 0.40, 1.00],
+        [0.00, 0.00, 0.00, 0.00],
+    ], dtype=np.float64)
+    lung_map /= np.sum(lung_map)
+
+    channel_gains = {2: -8.0, 4: -3.0, 5: -3.0}
+    for channel, gain in channel_gains.items():
+        for row in range(4):
+            for col in range(4):
+                fc_w[0, channel * 16 + row * 4 + col] = gain * lung_map[row, col]
+
+    fc_b[0] = 0.15
+
+    return {
+        "conv1.weight": conv1_w,
+        "conv1.bias": conv1_b,
+        "conv2.weight": conv2_w,
+        "conv2.bias": conv2_b,
+        "fc.weight": fc_w,
+        "fc.bias": fc_b,
+    }

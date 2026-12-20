@@ -1,0 +1,235 @@
+{
+  "condition": "B",
+  "run": 3,
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+    "claude-fable-5-2"
+  ],
+  "provider": "anthropic",
+  "tag": "fable52",
+  "llm_label": "fable52-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 64000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "Anthropic Messages API (streamed), adaptive thinking, effort via output_config, automatic prompt caching, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 17,
+  "finished": true,
+  "wall_seconds": 3465.0,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "claude-fable-5-2",
+      "seconds": 340.7,
+      "input_tokens": 2065,
+      "output_tokens": 32336,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 2061,
+      "cache_write_tokens": 0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 1,
+      "model": "claude-fable-5-2",
+      "seconds": 46.7,
+      "input_tokens": 10039,
+      "output_tokens": 5394,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 10035,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 2,
+      "model": "claude-fable-5-2",
+      "seconds": 44.6,
+      "input_tokens": 17161,
+      "output_tokens": 5357,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 10035,
+      "cache_write_tokens": 7122,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 3,
+      "model": "claude-fable-5-2",
+      "seconds": 42.9,
+      "input_tokens": 24465,
+      "output_tokens": 5239,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 17157,
+      "cache_write_tokens": 7304,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 4,
+      "model": "claude-fable-5-2",
+      "seconds": 50.3,
+      "input_tokens": 31894,
+      "output_tokens": 5861,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 24461,
+      "cache_write_tokens": 7429,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 5,
+      "model": "claude-fable-5-2",
+      "seconds": 98.4,
+      "input_tokens": 39405,
+      "output_tokens": 10063,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 31890,
+      "cache_write_tokens": 7511,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 6,
+      "model": "claude-fable-5-2",
+      "seconds": 77.7,
+      "input_tokens": 46937,
+      "output_tokens": 8506,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 39401,
+      "cache_write_tokens": 7532,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 7,
+      "model": "claude-fable-5-2",
+      "seconds": 55.0,
+      "input_tokens": 54758,
+      "output_tokens": 6365,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 46933,
+      "cache_write_tokens": 7821,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 8,
+      "model": "claude-fable-5-2",
+      "seconds": 74.9,
+      "input_tokens": 62665,
+      "output_tokens": 8395,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 54754,
+      "cache_write_tokens": 7907,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 9,
+      "model": "claude-fable-5-2",
+      "seconds": 86.5,
+      "input_tokens": 70638,
+      "output_tokens": 9470,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 62661,
+      "cache_write_tokens": 7973,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 10,
+      "model": "claude-fable-5-2",
+      "seconds": 61.9,
+      "input_tokens": 78762,
+      "output_tokens": 7219,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 70634,
+      "cache_write_tokens": 8124,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 11,
+      "model": "claude-fable-5-2",
+      "seconds": 51.3,
+      "input_tokens": 86816,
+      "output_tokens": 6260,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 78758,
+      "cache_write_tokens": 8054,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 12,
+      "model": "claude-fable-5-2",
+      "seconds": 91.4,
+      "input_tokens": 94937,
+      "output_tokens": 9923,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 86812,
+      "cache_write_tokens": 8121,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 13,
+      "model": "claude-fable-5-2",
+      "seconds": 55.4,
+      "input_tokens": 103047,
+      "output_tokens": 6742,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 94933,
+      "cache_write_tokens": 8110,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 14,
+      "model": "claude-fable-5-2",
+      "seconds": 75.2,
+      "input_tokens": 111313,
+      "output_tokens": 8510,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 103043,
+      "cache_write_tokens": 8266,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 15,
+      "model": "claude-fable-5-2",
+      "seconds": 82.1,
+      "input_tokens": 119509,
+      "output_tokens": 9046,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 111309,
+      "cache_write_tokens": 8196,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 16,
+      "model": "claude-fable-5-2",
+      "seconds": 53.8,
+      "input_tokens": 127714,
+      "output_tokens": 6414,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 119505,
+      "cache_write_tokens": 8205,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 17,
+      "model": "claude-fable-5-2",
+      "seconds": 62.3,
+      "input_tokens": 135810,
+      "output_tokens": 7567,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 127710,
+      "cache_write_tokens": 8096,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "tokens": {
+    "input": 1217935,
+    "output": 158667,
+    "reasoning": 0,
+    "cached_input": 1082057,
+    "cache_write": 135806
+  },
+  "cost_usd_reported": null,
+  "scoring_output": [
+    "[written:astra-practice-fable52-api_r3] TEST n=618  AUROC 0.8685  accuracy 0.7880  sensitivity 0.9044  specificity 0.5931  -> results/written__astra-practice-fable52-api_r3.json"
+  ],
+  "scoring_ok": true
+}

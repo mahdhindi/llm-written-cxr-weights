@@ -1,0 +1,80 @@
+{
+  "model": "writtencnn",
+  "source": "LLM-written weights, no training",
+  "label": "astra-zeroshot-kimi31-api_r1",
+  "llm": "kimi31-API",
+  "weights_file": "api_runs/kimi31/A_r1/final.py",
+  "n_params": 5569,
+  "params_M": 0.005569,
+  "train_time_s": 0.0,
+  "split": "patient",
+  "resize": "pad",
+  "ablation": "none",
+  "train_fraction": 1.0,
+  "seed": 0,
+  "practice_passes_used": 0,
+  "val": {
+    "n": 782,
+    "accuracy": 0.7161125319693095,
+    "balanced_accuracy": 0.4835924006908463,
+    "precision": 0.7339449541284404,
+    "recall": 0.9671848013816926,
+    "specificity": 0.0,
+    "f1": 0.834575260804769,
+    "macro_f1": 0.4172876304023845,
+    "auroc": 0.45674978942800987,
+    "auprc": 0.7481911294813192,
+    "confusion": {
+      "tn": 0,
+      "fp": 203,
+      "fn": 19,
+      "tp": 560
+    },
+    "ci95": {
+      "accuracy": [
+        0.6841432225063938,
+        0.7468030690537084
+      ],
+      "auroc": [
+        0.42002955316590174,
+        0.49698226325874406
+      ],
+      "macro_f1": [
+        0.4062262718299165,
+        0.42752562225475843
+      ]
+    }
+  },
+  "test": {
+    "n": 618,
+    "accuracy": 0.6116504854368932,
+    "balanced_accuracy": 0.4901171180240948,
+    "precision": 0.6214876033057851,
+    "recall": 0.9715762273901809,
+    "specificity": 0.008658008658008658,
+    "f1": 0.7580645161290323,
+    "macro_f1": 0.38722897937599154,
+    "auroc": 0.40521494009866105,
+    "auprc": 0.5579512281323925,
+    "confusion": {
+      "tn": 2,
+      "fp": 229,
+      "fn": 11,
+      "tp": 376
+    },
+    "ci95": {
+      "accuracy": [
+        0.5760517799352751,
+        0.6489077669902912
+      ],
+      "auroc": [
+        0.3601656654349215,
+        0.44901903001463
+      ],
+      "macro_f1": [
+        0.3693784166304007,
+        0.40819220154907043
+      ]
+    }
+  }
+}

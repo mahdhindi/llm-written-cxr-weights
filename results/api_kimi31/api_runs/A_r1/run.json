@@ -1,0 +1,48 @@
+{
+  "condition": "A",
+  "run": 1,
+  "model_requested": "moonshotai/kimi-k3.1-pro",
+  "model_reported": [
+    "moonshotai/kimi-k3.1-pro"
+  ],
+  "provider": "openrouter",
+  "tag": "kimi31",
+  "llm_label": "kimi31-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenRouter chat completions (OpenAI-compatible), reasoning effort high, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [],
+  "practice_passes": 0,
+  "finished": true,
+  "wall_seconds": 108.1,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "moonshotai/kimi-k3.1-pro",
+      "seconds": 76.4,
+      "input_tokens": 1214,
+      "output_tokens": 17734,
+      "reasoning_tokens": 14894,
+      "cached_input_tokens": 0,
+      "cost_usd": 0.229084464,
+      "stop_reason": "stop"
+    }
+  ],
+  "tokens": {
+    "input": 1214,
+    "output": 17734,
+    "reasoning": 14894,
+    "cached_input": 0,
+    "cache_write": 0
+  },
+  "cost_usd_reported": 0.2291,
+  "scoring_output": [
+    "[written:astra-zeroshot-kimi31-api_r1] TEST n=618  AUROC 0.4052  accuracy 0.6117  sensitivity 0.9716  specificity 0.0087  -> results/written__astra-zeroshot-kimi31-api_r1.json"
+  ],
+  "scoring_ok": true
+}

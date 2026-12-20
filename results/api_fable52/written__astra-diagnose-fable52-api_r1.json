@@ -1,0 +1,80 @@
+{
+  "model": "writtencnn",
+  "source": "LLM-written weights, no training",
+  "label": "astra-diagnose-fable52-api_r1",
+  "llm": "fable52-API",
+  "weights_file": "api_runs/fable52/F_r1/final.py",
+  "n_params": 5569,
+  "params_M": 0.005569,
+  "train_time_s": 0.0,
+  "split": "patient",
+  "resize": "pad",
+  "ablation": "none",
+  "train_fraction": 1.0,
+  "seed": 0,
+  "practice_passes_used": 20,
+  "val": {
+    "n": 782,
+    "accuracy": 0.8721227621483376,
+    "balanced_accuracy": 0.8752563022707743,
+    "precision": 0.9544592030360531,
+    "recall": 0.8687392055267703,
+    "specificity": 0.8817733990147784,
+    "f1": 0.9095840867992767,
+    "macro_f1": 0.8456217377227825,
+    "auroc": 0.9414567327735095,
+    "auprc": 0.9802093381225112,
+    "confusion": {
+      "tn": 179,
+      "fp": 24,
+      "fn": 76,
+      "tp": 503
+    },
+    "ci95": {
+      "accuracy": [
+        0.8490728900255754,
+        0.8938618925831202
+      ],
+      "auroc": [
+        0.9255749346207064,
+        0.9560204693650782
+      ],
+      "macro_f1": [
+        0.8163655780921051,
+        0.870885041766287
+      ]
+    }
+  },
+  "test": {
+    "n": 618,
+    "accuracy": 0.7621359223300971,
+    "balanced_accuracy": 0.7289338568408336,
+    "precision": 0.7816901408450704,
+    "recall": 0.8604651162790697,
+    "specificity": 0.5974025974025974,
+    "f1": 0.8191881918819188,
+    "macro_f1": 0.7358352306927325,
+    "auroc": 0.8476011499267313,
+    "auprc": 0.9102493892847987,
+    "confusion": {
+      "tn": 138,
+      "fp": 93,
+      "fn": 54,
+      "tp": 333
+    },
+    "ci95": {
+      "accuracy": [
+        0.7281553398058253,
+        0.7977346278317152
+      ],
+      "auroc": [
+        0.8186516037194366,
+        0.8754277009003557
+      ],
+      "macro_f1": [
+        0.6990083623006487,
+        0.7741575729556042
+      ]
+    }
+  }
+}
