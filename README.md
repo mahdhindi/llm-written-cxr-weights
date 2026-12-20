@@ -86,6 +86,8 @@ PROVIDER=openrouter MODEL=moonshotai/kimi-k3.1-pro TAG=kimi31  OPENROUTER_API_KE
 
 On Kaggle, paste `scripts/kaggle_cell_models.py` into a cell and set `WHICH`.
 
+**External validation (journal version).** Every final network above, unchanged, scored on the RSNA Pneumonia Detection Challenge images (adults; "Lung Opacity" vs "Normal"), with the same rivals fitted on Kermany only: `python -m cxr.external prepare --rsna <folder>`, then `score` and `bootstrap`. On Kaggle: `scripts/kaggle_cell_external.py`.
+
 **On Kaggle:** create a notebook with GPU T4, add the dataset `paultimothymooney/chest-xray-pneumonia` as input, add `OPENAI_API_KEY` under *Add-ons → Secrets*, then:
 
 ```python

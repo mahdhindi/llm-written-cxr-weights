@@ -39,7 +39,7 @@ def load_gray_square(path: str, size: int, resize: str = "pad"):
     """Grayscale, then either pad to square with black (keeps aspect ratio, so
     the amount of padding still reveals the original aspect) or stretch to a
     square (removes that cue, distorts anatomy).  Then resize to size x size."""
-    with Image.open(path) as im:
+    with (path.copy() if isinstance(path, Image.Image) else Image.open(path)) as im:   # a path, or an already-open image
         mode, (w, h) = im.mode, im.size
         im = im.convert("L")
         if resize == "pad":

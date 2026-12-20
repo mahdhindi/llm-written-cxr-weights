@@ -13,3 +13,4 @@ openai>=1.40
 scipy
 anthropic>=0.70
 google-genai>=1.40
+pydicom>=2.4
