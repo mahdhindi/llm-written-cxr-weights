@@ -1,95 +1,176 @@
-# Paired bootstraps on RSNA (n = 14863; 2000 resamples, seed 0). Runs of one condition are averaged within each resample.
+# Paired bootstraps (2000 resamples, seed 0). Runs of one condition are averaged within each resample.
 
-| Comparison | A | B | AUROC A | AUROC B | Difference [95% CI] | Share of resamples with difference <= 0 |
-|---|---|---|---|---|---|---|
-| A vs data-matched CNN | Claude Fable 5.2 A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.756 | 0.699 | +0.057 [+0.047, +0.068] | 0.000 |
-| A vs fully trained CNN | Claude Fable 5.2 A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.756 | 0.768 | -0.012 [-0.020, -0.003] | 0.997 |
-| A vs edge filters + rule | Claude Fable 5.2 A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.756 | 0.674 | +0.082 [+0.074, +0.091] | 0.000 |
-| C vs data-matched CNN | Claude Fable 5.2 C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.726 | 0.699 | +0.028 [+0.017, +0.040] | 0.000 |
-| C vs fully trained CNN | Claude Fable 5.2 C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.726 | 0.768 | -0.041 [-0.051, -0.031] | 1.000 |
-| C vs edge filters + rule | Claude Fable 5.2 C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.726 | 0.674 | +0.053 [+0.045, +0.061] | 0.000 |
-| B vs data-matched CNN | Claude Fable 5.2 B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.741 | 0.699 | +0.043 [+0.031, +0.054] | 0.000 |
-| B vs fully trained CNN | Claude Fable 5.2 B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.741 | 0.768 | -0.026 [-0.035, -0.017] | 1.000 |
-| B vs edge filters + rule | Claude Fable 5.2 B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.741 | 0.674 | +0.068 [+0.063, +0.073] | 0.000 |
-| D vs data-matched CNN | Claude Fable 5.2 D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.774 | 0.699 | +0.075 [+0.065, +0.086] | 0.000 |
-| D vs fully trained CNN | Claude Fable 5.2 D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.774 | 0.768 | +0.006 [-0.002, +0.015] | 0.085 |
-| D vs edge filters + rule | Claude Fable 5.2 D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.774 | 0.674 | +0.100 [+0.094, +0.107] | 0.000 |
-| F vs data-matched CNN | Claude Fable 5.2 F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.776 | 0.699 | +0.078 [+0.067, +0.088] | 0.000 |
-| F vs fully trained CNN | Claude Fable 5.2 F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.776 | 0.768 | +0.009 [+0.002, +0.016] | 0.009 |
-| F vs edge filters + rule | Claude Fable 5.2 F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.776 | 0.674 | +0.103 [+0.097, +0.108] | 0.000 |
-| G vs selection rule | Claude Fable 5.2 G (mean of 3) | selection rule on ResNet-50 features (no gradients) G-rule (mean of 1) | 0.721 | 0.723 | -0.003 [-0.008, +0.003] | 0.815 |
-| G vs probe (782) | Claude Fable 5.2 G (mean of 3) | linear probe, 782 practice images G-probe782 (mean of 1) | 0.721 | 0.821 | -0.100 [-0.107, -0.094] | 1.000 |
-| G vs probe (4,424) | Claude Fable 5.2 G (mean of 3) | linear probe, 4,424 training images G-probe4424 (mean of 1) | 0.721 | 0.834 | -0.113 [-0.120, -0.106] | 1.000 |
-| E vs unedited | Claude Fable 5.2 E (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.944 | 0.944 | +0.000 [-0.000, +0.000] | 0.537 |
-| E vs re-trained layer | Claude Fable 5.2 E (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.944 | 0.944 | +0.000 [-0.001, +0.001] | 0.439 |
-| H vs unedited | Claude Fable 5.2 H (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.937 | 0.944 | -0.006 [-0.008, -0.005] | 1.000 |
-| H vs re-trained layer | Claude Fable 5.2 H (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.937 | 0.944 | -0.006 [-0.008, -0.004] | 1.000 |
-| F vs data-matched CNN | Claude Fable 5.2 (chat) F (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.732 | 0.699 | +0.034 [+0.022, +0.045] | 0.000 |
-| F vs fully trained CNN | Claude Fable 5.2 (chat) F (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.732 | 0.768 | -0.035 [-0.045, -0.026] | 1.000 |
-| F vs edge filters + rule | Claude Fable 5.2 (chat) F (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.732 | 0.674 | +0.059 [+0.054, +0.063] | 0.000 |
-| A vs data-matched CNN | GPT-6 (chat) A (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.520 | 0.699 | -0.179 [-0.194, -0.165] | 1.000 |
-| A vs fully trained CNN | GPT-6 (chat) A (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.520 | 0.768 | -0.248 [-0.260, -0.236] | 1.000 |
-| A vs edge filters + rule | GPT-6 (chat) A (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.520 | 0.674 | -0.154 [-0.166, -0.142] | 1.000 |
-| C vs data-matched CNN | GPT-6 (chat) C (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.637 | 0.699 | -0.062 [-0.075, -0.049] | 1.000 |
-| C vs fully trained CNN | GPT-6 (chat) C (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.637 | 0.768 | -0.131 [-0.142, -0.120] | 1.000 |
-| C vs edge filters + rule | GPT-6 (chat) C (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.637 | 0.674 | -0.037 [-0.048, -0.026] | 1.000 |
-| B vs data-matched CNN | GPT-6 (chat) B (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.712 | 0.699 | +0.014 [+0.002, +0.026] | 0.012 |
-| B vs fully trained CNN | GPT-6 (chat) B (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.712 | 0.768 | -0.055 [-0.063, -0.047] | 1.000 |
-| B vs edge filters + rule | GPT-6 (chat) B (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.712 | 0.674 | +0.039 [+0.028, +0.049] | 0.000 |
-| D vs data-matched CNN | GPT-6 (chat) D (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.723 | 0.699 | +0.024 [+0.012, +0.036] | 0.000 |
-| D vs fully trained CNN | GPT-6 (chat) D (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.723 | 0.768 | -0.045 [-0.053, -0.036] | 1.000 |
-| D vs edge filters + rule | GPT-6 (chat) D (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.723 | 0.674 | +0.049 [+0.039, +0.059] | 0.000 |
-| F vs data-matched CNN | GPT-6 (chat) F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.718 | 0.699 | +0.020 [+0.009, +0.031] | 0.000 |
-| F vs fully trained CNN | GPT-6 (chat) F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.718 | 0.768 | -0.049 [-0.059, -0.039] | 1.000 |
-| F vs edge filters + rule | GPT-6 (chat) F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.718 | 0.674 | +0.045 [+0.040, +0.050] | 0.000 |
-| G vs selection rule | GPT-6 (chat) G (mean of 1) | selection rule on ResNet-50 features (no gradients) G-rule (mean of 1) | 0.757 | 0.723 | +0.034 [+0.028, +0.040] | 0.000 |
-| G vs probe (782) | GPT-6 (chat) G (mean of 1) | linear probe, 782 practice images G-probe782 (mean of 1) | 0.757 | 0.821 | -0.064 [-0.071, -0.057] | 1.000 |
-| G vs probe (4,424) | GPT-6 (chat) G (mean of 1) | linear probe, 4,424 training images G-probe4424 (mean of 1) | 0.757 | 0.834 | -0.077 [-0.085, -0.070] | 1.000 |
-| E vs unedited | GPT-6 (chat) E (mean of 1) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.944 | 0.944 | -0.000 [-0.001, -0.000] | 1.000 |
-| E vs re-trained layer | GPT-6 (chat) E (mean of 1) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.944 | 0.944 | -0.000 [-0.002, +0.001] | 0.676 |
-| H vs unedited | GPT-6 (chat) H (mean of 1) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.942 | 0.944 | -0.002 [-0.003, -0.001] | 1.000 |
-| H vs re-trained layer | GPT-6 (chat) H (mean of 1) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.942 | 0.944 | -0.002 [-0.003, -0.001] | 1.000 |
-| A vs data-matched CNN | GPT-6.2 A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.690 | 0.699 | -0.009 [-0.021, +0.004] | 0.912 |
-| A vs fully trained CNN | GPT-6.2 A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.690 | 0.768 | -0.078 [-0.087, -0.068] | 1.000 |
-| A vs edge filters + rule | GPT-6.2 A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.690 | 0.674 | +0.016 [+0.006, +0.026] | 0.001 |
-| C vs data-matched CNN | GPT-6.2 C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.680 | 0.699 | -0.019 [-0.031, -0.006] | 0.996 |
-| C vs fully trained CNN | GPT-6.2 C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.680 | 0.768 | -0.088 [-0.097, -0.077] | 1.000 |
-| C vs edge filters + rule | GPT-6.2 C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.680 | 0.674 | +0.006 [-0.002, +0.014] | 0.056 |
-| B vs data-matched CNN | GPT-6.2 B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.792 | 0.699 | +0.093 [+0.083, +0.104] | 0.000 |
-| B vs fully trained CNN | GPT-6.2 B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.792 | 0.768 | +0.024 [+0.016, +0.033] | 0.000 |
-| B vs edge filters + rule | GPT-6.2 B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.792 | 0.674 | +0.118 [+0.111, +0.125] | 0.000 |
-| D vs data-matched CNN | GPT-6.2 D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.779 | 0.699 | +0.081 [+0.070, +0.091] | 0.000 |
-| D vs fully trained CNN | GPT-6.2 D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.779 | 0.768 | +0.012 [+0.003, +0.020] | 0.002 |
-| D vs edge filters + rule | GPT-6.2 D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.779 | 0.674 | +0.106 [+0.098, +0.113] | 0.000 |
-| F vs data-matched CNN | GPT-6.2 F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.735 | 0.699 | +0.036 [+0.025, +0.047] | 0.000 |
-| F vs fully trained CNN | GPT-6.2 F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.735 | 0.768 | -0.033 [-0.041, -0.024] | 1.000 |
-| F vs edge filters + rule | GPT-6.2 F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.735 | 0.674 | +0.061 [+0.056, +0.067] | 0.000 |
-| G vs selection rule | GPT-6.2 G (mean of 3) | selection rule on ResNet-50 features (no gradients) G-rule (mean of 1) | 0.740 | 0.723 | +0.017 [+0.012, +0.021] | 0.000 |
-| G vs probe (782) | GPT-6.2 G (mean of 3) | linear probe, 782 practice images G-probe782 (mean of 1) | 0.740 | 0.821 | -0.081 [-0.087, -0.075] | 1.000 |
-| G vs probe (4,424) | GPT-6.2 G (mean of 3) | linear probe, 4,424 training images G-probe4424 (mean of 1) | 0.740 | 0.834 | -0.094 [-0.101, -0.087] | 1.000 |
-| E vs unedited | GPT-6.2 E (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.941 | 0.944 | -0.003 [-0.005, -0.002] | 1.000 |
-| E vs re-trained layer | GPT-6.2 E (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.941 | 0.944 | -0.003 [-0.005, -0.002] | 1.000 |
-| H vs unedited | GPT-6.2 H (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.945 | 0.944 | +0.001 [-0.000, +0.001] | 0.025 |
-| H vs re-trained layer | GPT-6.2 H (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.945 | 0.944 | +0.001 [-0.000, +0.002] | 0.084 |
-| A vs data-matched CNN | Kimi K3.1 Pro A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.516 | 0.699 | -0.182 [-0.197, -0.168] | 1.000 |
-| A vs fully trained CNN | Kimi K3.1 Pro A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.516 | 0.768 | -0.251 [-0.263, -0.240] | 1.000 |
-| A vs edge filters + rule | Kimi K3.1 Pro A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.516 | 0.674 | -0.157 [-0.169, -0.145] | 1.000 |
-| C vs data-matched CNN | Kimi K3.1 Pro C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.489 | 0.699 | -0.209 [-0.223, -0.195] | 1.000 |
-| C vs fully trained CNN | Kimi K3.1 Pro C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.489 | 0.768 | -0.278 [-0.289, -0.267] | 1.000 |
-| C vs edge filters + rule | Kimi K3.1 Pro C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.489 | 0.674 | -0.184 [-0.196, -0.173] | 1.000 |
-| B vs data-matched CNN | Kimi K3.1 Pro B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.700 | 0.699 | +0.001 [-0.011, +0.012] | 0.428 |
-| B vs fully trained CNN | Kimi K3.1 Pro B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.700 | 0.768 | -0.068 [-0.077, -0.058] | 1.000 |
-| B vs edge filters + rule | Kimi K3.1 Pro B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.700 | 0.674 | +0.026 [+0.022, +0.030] | 0.000 |
-| D vs data-matched CNN | Kimi K3.1 Pro D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.685 | 0.699 | -0.014 [-0.025, -0.003] | 0.992 |
-| D vs fully trained CNN | Kimi K3.1 Pro D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.685 | 0.768 | -0.083 [-0.091, -0.074] | 1.000 |
-| D vs edge filters + rule | Kimi K3.1 Pro D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.685 | 0.674 | +0.011 [+0.005, +0.017] | 0.000 |
-| F vs data-matched CNN | Kimi K3.1 Pro F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.682 | 0.699 | -0.016 [-0.028, -0.005] | 0.999 |
-| F vs fully trained CNN | Kimi K3.1 Pro F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.682 | 0.768 | -0.085 [-0.095, -0.075] | 1.000 |
-| F vs edge filters + rule | Kimi K3.1 Pro F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.682 | 0.674 | +0.009 [+0.004, +0.014] | 0.000 |
-| G vs selection rule | Kimi K3.1 Pro G (mean of 3) | selection rule on ResNet-50 features (no gradients) G-rule (mean of 1) | 0.740 | 0.723 | +0.016 [+0.010, +0.022] | 0.000 |
-| G vs probe (782) | Kimi K3.1 Pro G (mean of 3) | linear probe, 782 practice images G-probe782 (mean of 1) | 0.740 | 0.821 | -0.081 [-0.087, -0.075] | 1.000 |
-| G vs probe (4,424) | Kimi K3.1 Pro G (mean of 3) | linear probe, 4,424 training images G-probe4424 (mean of 1) | 0.740 | 0.834 | -0.094 [-0.101, -0.088] | 1.000 |
-| E vs unedited | Kimi K3.1 Pro E (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.944 | 0.944 | +0.000 [-0.000, +0.000] | 0.084 |
-| E vs re-trained layer | Kimi K3.1 Pro E (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.944 | 0.944 | +0.000 [-0.001, +0.001] | 0.398 |
-| H vs unedited | Kimi K3.1 Pro H (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.942 | 0.944 | -0.002 [-0.003, -0.001] | 1.000 |
-| H vs re-trained layer | Kimi K3.1 Pro H (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.942 | 0.944 | -0.002 [-0.003, -0.001] | 0.999 |
+| Site | Comparison | A | B | AUROC A | AUROC B | Difference [95% CI] | Share of resamples with difference <= 0 |
+|---|---|---|---|---|---|---|---|
+| RSNA (n = 14863) | A vs data-matched CNN | Claude Fable 5.2 A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.756 | 0.699 | +0.057 [+0.047, +0.068] | 0.000 |
+| RSNA (n = 14863) | A vs fully trained CNN | Claude Fable 5.2 A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.756 | 0.768 | -0.012 [-0.020, -0.003] | 0.997 |
+| RSNA (n = 14863) | A vs edge filters + rule | Claude Fable 5.2 A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.756 | 0.674 | +0.082 [+0.074, +0.091] | 0.000 |
+| RSNA (n = 14863) | C vs data-matched CNN | Claude Fable 5.2 C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.726 | 0.699 | +0.028 [+0.017, +0.040] | 0.000 |
+| RSNA (n = 14863) | C vs fully trained CNN | Claude Fable 5.2 C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.726 | 0.768 | -0.041 [-0.051, -0.031] | 1.000 |
+| RSNA (n = 14863) | C vs edge filters + rule | Claude Fable 5.2 C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.726 | 0.674 | +0.053 [+0.045, +0.061] | 0.000 |
+| RSNA (n = 14863) | B vs data-matched CNN | Claude Fable 5.2 B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.741 | 0.699 | +0.043 [+0.031, +0.054] | 0.000 |
+| RSNA (n = 14863) | B vs fully trained CNN | Claude Fable 5.2 B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.741 | 0.768 | -0.026 [-0.035, -0.017] | 1.000 |
+| RSNA (n = 14863) | B vs edge filters + rule | Claude Fable 5.2 B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.741 | 0.674 | +0.068 [+0.063, +0.073] | 0.000 |
+| RSNA (n = 14863) | D vs data-matched CNN | Claude Fable 5.2 D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.774 | 0.699 | +0.075 [+0.065, +0.086] | 0.000 |
+| RSNA (n = 14863) | D vs fully trained CNN | Claude Fable 5.2 D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.774 | 0.768 | +0.006 [-0.002, +0.015] | 0.085 |
+| RSNA (n = 14863) | D vs edge filters + rule | Claude Fable 5.2 D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.774 | 0.674 | +0.100 [+0.094, +0.107] | 0.000 |
+| RSNA (n = 14863) | F vs data-matched CNN | Claude Fable 5.2 F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.776 | 0.699 | +0.078 [+0.067, +0.088] | 0.000 |
+| RSNA (n = 14863) | F vs fully trained CNN | Claude Fable 5.2 F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.776 | 0.768 | +0.009 [+0.002, +0.016] | 0.009 |
+| RSNA (n = 14863) | F vs edge filters + rule | Claude Fable 5.2 F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.776 | 0.674 | +0.103 [+0.097, +0.108] | 0.000 |
+| RSNA (n = 14863) | R vs edge filters + rule | Claude Fable 5.2 R (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.701 | 0.674 | +0.028 [+0.023, +0.032] | 0.000 |
+| RSNA (n = 14863) | R vs edge filters + logistic regression | Claude Fable 5.2 R (mean of 3) | edge filter bank + logistic regression (782 practice images) edge-logreg (mean of 1) | 0.701 | 0.693 | +0.008 [-0.005, +0.021] | 0.111 |
+| RSNA (n = 14863) | R vs own network (F) | Claude Fable 5.2 R (mean of 3) | Claude Fable 5.2 F (mean of 3) | 0.701 | 0.776 | -0.075 [-0.080, -0.071] | 1.000 |
+| RSNA (n = 14863) | G vs selection rule | Claude Fable 5.2 G (mean of 3) | selection rule on ResNet-50 features (no gradients) G-rule (mean of 1) | 0.721 | 0.723 | -0.003 [-0.008, +0.003] | 0.815 |
+| RSNA (n = 14863) | G vs probe (782) | Claude Fable 5.2 G (mean of 3) | linear probe, 782 practice images G-probe782 (mean of 1) | 0.721 | 0.821 | -0.100 [-0.107, -0.094] | 1.000 |
+| RSNA (n = 14863) | G vs probe (4,424) | Claude Fable 5.2 G (mean of 3) | linear probe, 4,424 training images G-probe4424 (mean of 1) | 0.721 | 0.834 | -0.113 [-0.120, -0.106] | 1.000 |
+| RSNA (n = 14863) | E vs unedited | Claude Fable 5.2 E (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.944 | 0.944 | +0.000 [-0.000, +0.000] | 0.537 |
+| RSNA (n = 14863) | E vs re-trained layer | Claude Fable 5.2 E (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.944 | 0.944 | +0.000 [-0.001, +0.001] | 0.439 |
+| RSNA (n = 14863) | H vs unedited | Claude Fable 5.2 H (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.937 | 0.944 | -0.006 [-0.008, -0.005] | 1.000 |
+| RSNA (n = 14863) | H vs re-trained layer | Claude Fable 5.2 H (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.937 | 0.944 | -0.006 [-0.008, -0.004] | 1.000 |
+| RSNA (n = 14863) | F vs data-matched CNN | Claude Fable 5.2 (chat) F (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.732 | 0.699 | +0.034 [+0.022, +0.045] | 0.000 |
+| RSNA (n = 14863) | F vs fully trained CNN | Claude Fable 5.2 (chat) F (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.732 | 0.768 | -0.035 [-0.045, -0.026] | 1.000 |
+| RSNA (n = 14863) | F vs edge filters + rule | Claude Fable 5.2 (chat) F (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.732 | 0.674 | +0.059 [+0.054, +0.063] | 0.000 |
+| RSNA (n = 14863) | A vs data-matched CNN | GPT-6 (chat) A (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.520 | 0.699 | -0.179 [-0.194, -0.165] | 1.000 |
+| RSNA (n = 14863) | A vs fully trained CNN | GPT-6 (chat) A (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.520 | 0.768 | -0.248 [-0.260, -0.236] | 1.000 |
+| RSNA (n = 14863) | A vs edge filters + rule | GPT-6 (chat) A (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.520 | 0.674 | -0.154 [-0.166, -0.142] | 1.000 |
+| RSNA (n = 14863) | C vs data-matched CNN | GPT-6 (chat) C (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.637 | 0.699 | -0.062 [-0.075, -0.049] | 1.000 |
+| RSNA (n = 14863) | C vs fully trained CNN | GPT-6 (chat) C (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.637 | 0.768 | -0.131 [-0.142, -0.120] | 1.000 |
+| RSNA (n = 14863) | C vs edge filters + rule | GPT-6 (chat) C (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.637 | 0.674 | -0.037 [-0.048, -0.026] | 1.000 |
+| RSNA (n = 14863) | B vs data-matched CNN | GPT-6 (chat) B (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.712 | 0.699 | +0.014 [+0.002, +0.026] | 0.012 |
+| RSNA (n = 14863) | B vs fully trained CNN | GPT-6 (chat) B (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.712 | 0.768 | -0.055 [-0.063, -0.047] | 1.000 |
+| RSNA (n = 14863) | B vs edge filters + rule | GPT-6 (chat) B (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.712 | 0.674 | +0.039 [+0.028, +0.049] | 0.000 |
+| RSNA (n = 14863) | D vs data-matched CNN | GPT-6 (chat) D (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.723 | 0.699 | +0.024 [+0.012, +0.036] | 0.000 |
+| RSNA (n = 14863) | D vs fully trained CNN | GPT-6 (chat) D (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.723 | 0.768 | -0.045 [-0.053, -0.036] | 1.000 |
+| RSNA (n = 14863) | D vs edge filters + rule | GPT-6 (chat) D (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.723 | 0.674 | +0.049 [+0.039, +0.059] | 0.000 |
+| RSNA (n = 14863) | F vs data-matched CNN | GPT-6 (chat) F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.718 | 0.699 | +0.020 [+0.009, +0.031] | 0.000 |
+| RSNA (n = 14863) | F vs fully trained CNN | GPT-6 (chat) F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.718 | 0.768 | -0.049 [-0.059, -0.039] | 1.000 |
+| RSNA (n = 14863) | F vs edge filters + rule | GPT-6 (chat) F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.718 | 0.674 | +0.045 [+0.040, +0.050] | 0.000 |
+| RSNA (n = 14863) | G vs selection rule | GPT-6 (chat) G (mean of 1) | selection rule on ResNet-50 features (no gradients) G-rule (mean of 1) | 0.757 | 0.723 | +0.034 [+0.028, +0.040] | 0.000 |
+| RSNA (n = 14863) | G vs probe (782) | GPT-6 (chat) G (mean of 1) | linear probe, 782 practice images G-probe782 (mean of 1) | 0.757 | 0.821 | -0.064 [-0.071, -0.057] | 1.000 |
+| RSNA (n = 14863) | G vs probe (4,424) | GPT-6 (chat) G (mean of 1) | linear probe, 4,424 training images G-probe4424 (mean of 1) | 0.757 | 0.834 | -0.077 [-0.085, -0.070] | 1.000 |
+| RSNA (n = 14863) | E vs unedited | GPT-6 (chat) E (mean of 1) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.944 | 0.944 | -0.000 [-0.001, -0.000] | 1.000 |
+| RSNA (n = 14863) | E vs re-trained layer | GPT-6 (chat) E (mean of 1) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.944 | 0.944 | -0.000 [-0.002, +0.001] | 0.676 |
+| RSNA (n = 14863) | H vs unedited | GPT-6 (chat) H (mean of 1) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.942 | 0.944 | -0.002 [-0.003, -0.001] | 1.000 |
+| RSNA (n = 14863) | H vs re-trained layer | GPT-6 (chat) H (mean of 1) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.942 | 0.944 | -0.002 [-0.003, -0.001] | 1.000 |
+| RSNA (n = 14863) | A vs data-matched CNN | GPT-6.2 A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.690 | 0.699 | -0.009 [-0.021, +0.004] | 0.912 |
+| RSNA (n = 14863) | A vs fully trained CNN | GPT-6.2 A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.690 | 0.768 | -0.078 [-0.087, -0.068] | 1.000 |
+| RSNA (n = 14863) | A vs edge filters + rule | GPT-6.2 A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.690 | 0.674 | +0.016 [+0.006, +0.026] | 0.001 |
+| RSNA (n = 14863) | C vs data-matched CNN | GPT-6.2 C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.680 | 0.699 | -0.019 [-0.031, -0.006] | 0.996 |
+| RSNA (n = 14863) | C vs fully trained CNN | GPT-6.2 C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.680 | 0.768 | -0.088 [-0.097, -0.077] | 1.000 |
+| RSNA (n = 14863) | C vs edge filters + rule | GPT-6.2 C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.680 | 0.674 | +0.006 [-0.002, +0.014] | 0.056 |
+| RSNA (n = 14863) | B vs data-matched CNN | GPT-6.2 B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.792 | 0.699 | +0.093 [+0.083, +0.104] | 0.000 |
+| RSNA (n = 14863) | B vs fully trained CNN | GPT-6.2 B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.792 | 0.768 | +0.024 [+0.016, +0.033] | 0.000 |
+| RSNA (n = 14863) | B vs edge filters + rule | GPT-6.2 B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.792 | 0.674 | +0.118 [+0.111, +0.125] | 0.000 |
+| RSNA (n = 14863) | D vs data-matched CNN | GPT-6.2 D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.779 | 0.699 | +0.081 [+0.070, +0.091] | 0.000 |
+| RSNA (n = 14863) | D vs fully trained CNN | GPT-6.2 D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.779 | 0.768 | +0.012 [+0.003, +0.020] | 0.002 |
+| RSNA (n = 14863) | D vs edge filters + rule | GPT-6.2 D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.779 | 0.674 | +0.106 [+0.098, +0.113] | 0.000 |
+| RSNA (n = 14863) | F vs data-matched CNN | GPT-6.2 F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.735 | 0.699 | +0.036 [+0.025, +0.047] | 0.000 |
+| RSNA (n = 14863) | F vs fully trained CNN | GPT-6.2 F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.735 | 0.768 | -0.033 [-0.041, -0.024] | 1.000 |
+| RSNA (n = 14863) | F vs edge filters + rule | GPT-6.2 F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.735 | 0.674 | +0.061 [+0.056, +0.067] | 0.000 |
+| RSNA (n = 14863) | R vs edge filters + rule | GPT-6.2 R (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.712 | 0.674 | +0.039 [+0.034, +0.044] | 0.000 |
+| RSNA (n = 14863) | R vs edge filters + logistic regression | GPT-6.2 R (mean of 3) | edge filter bank + logistic regression (782 practice images) edge-logreg (mean of 1) | 0.712 | 0.693 | +0.019 [+0.007, +0.031] | 0.000 |
+| RSNA (n = 14863) | R vs own network (F) | GPT-6.2 R (mean of 3) | GPT-6.2 F (mean of 3) | 0.712 | 0.735 | -0.022 [-0.026, -0.019] | 1.000 |
+| RSNA (n = 14863) | G vs selection rule | GPT-6.2 G (mean of 3) | selection rule on ResNet-50 features (no gradients) G-rule (mean of 1) | 0.740 | 0.723 | +0.017 [+0.012, +0.021] | 0.000 |
+| RSNA (n = 14863) | G vs probe (782) | GPT-6.2 G (mean of 3) | linear probe, 782 practice images G-probe782 (mean of 1) | 0.740 | 0.821 | -0.081 [-0.087, -0.075] | 1.000 |
+| RSNA (n = 14863) | G vs probe (4,424) | GPT-6.2 G (mean of 3) | linear probe, 4,424 training images G-probe4424 (mean of 1) | 0.740 | 0.834 | -0.094 [-0.101, -0.087] | 1.000 |
+| RSNA (n = 14863) | E vs unedited | GPT-6.2 E (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.941 | 0.944 | -0.003 [-0.005, -0.002] | 1.000 |
+| RSNA (n = 14863) | E vs re-trained layer | GPT-6.2 E (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.941 | 0.944 | -0.003 [-0.005, -0.002] | 1.000 |
+| RSNA (n = 14863) | H vs unedited | GPT-6.2 H (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.945 | 0.944 | +0.001 [-0.000, +0.001] | 0.025 |
+| RSNA (n = 14863) | H vs re-trained layer | GPT-6.2 H (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.945 | 0.944 | +0.001 [-0.000, +0.002] | 0.084 |
+| RSNA (n = 14863) | A vs data-matched CNN | Kimi K3.1 Pro A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.516 | 0.699 | -0.182 [-0.197, -0.168] | 1.000 |
+| RSNA (n = 14863) | A vs fully trained CNN | Kimi K3.1 Pro A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.516 | 0.768 | -0.251 [-0.263, -0.240] | 1.000 |
+| RSNA (n = 14863) | A vs edge filters + rule | Kimi K3.1 Pro A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.516 | 0.674 | -0.157 [-0.169, -0.145] | 1.000 |
+| RSNA (n = 14863) | C vs data-matched CNN | Kimi K3.1 Pro C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.489 | 0.699 | -0.209 [-0.223, -0.195] | 1.000 |
+| RSNA (n = 14863) | C vs fully trained CNN | Kimi K3.1 Pro C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.489 | 0.768 | -0.278 [-0.289, -0.267] | 1.000 |
+| RSNA (n = 14863) | C vs edge filters + rule | Kimi K3.1 Pro C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.489 | 0.674 | -0.184 [-0.196, -0.173] | 1.000 |
+| RSNA (n = 14863) | B vs data-matched CNN | Kimi K3.1 Pro B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.700 | 0.699 | +0.001 [-0.011, +0.012] | 0.428 |
+| RSNA (n = 14863) | B vs fully trained CNN | Kimi K3.1 Pro B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.700 | 0.768 | -0.068 [-0.077, -0.058] | 1.000 |
+| RSNA (n = 14863) | B vs edge filters + rule | Kimi K3.1 Pro B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.700 | 0.674 | +0.026 [+0.022, +0.030] | 0.000 |
+| RSNA (n = 14863) | D vs data-matched CNN | Kimi K3.1 Pro D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.685 | 0.699 | -0.014 [-0.025, -0.003] | 0.992 |
+| RSNA (n = 14863) | D vs fully trained CNN | Kimi K3.1 Pro D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.685 | 0.768 | -0.083 [-0.091, -0.074] | 1.000 |
+| RSNA (n = 14863) | D vs edge filters + rule | Kimi K3.1 Pro D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.685 | 0.674 | +0.011 [+0.005, +0.017] | 0.000 |
+| RSNA (n = 14863) | F vs data-matched CNN | Kimi K3.1 Pro F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.682 | 0.699 | -0.016 [-0.028, -0.005] | 0.999 |
+| RSNA (n = 14863) | F vs fully trained CNN | Kimi K3.1 Pro F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.682 | 0.768 | -0.085 [-0.095, -0.075] | 1.000 |
+| RSNA (n = 14863) | F vs edge filters + rule | Kimi K3.1 Pro F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.682 | 0.674 | +0.009 [+0.004, +0.014] | 0.000 |
+| RSNA (n = 14863) | R vs edge filters + rule | Kimi K3.1 Pro R (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.710 | 0.674 | +0.037 [+0.032, +0.042] | 0.000 |
+| RSNA (n = 14863) | R vs edge filters + logistic regression | Kimi K3.1 Pro R (mean of 3) | edge filter bank + logistic regression (782 practice images) edge-logreg (mean of 1) | 0.710 | 0.693 | +0.017 [+0.006, +0.029] | 0.001 |
+| RSNA (n = 14863) | R vs own network (F) | Kimi K3.1 Pro R (mean of 3) | Kimi K3.1 Pro F (mean of 3) | 0.710 | 0.682 | +0.028 [+0.024, +0.032] | 0.000 |
+| RSNA (n = 14863) | G vs selection rule | Kimi K3.1 Pro G (mean of 3) | selection rule on ResNet-50 features (no gradients) G-rule (mean of 1) | 0.740 | 0.723 | +0.016 [+0.010, +0.022] | 0.000 |
+| RSNA (n = 14863) | G vs probe (782) | Kimi K3.1 Pro G (mean of 3) | linear probe, 782 practice images G-probe782 (mean of 1) | 0.740 | 0.821 | -0.081 [-0.087, -0.075] | 1.000 |
+| RSNA (n = 14863) | G vs probe (4,424) | Kimi K3.1 Pro G (mean of 3) | linear probe, 4,424 training images G-probe4424 (mean of 1) | 0.740 | 0.834 | -0.094 [-0.101, -0.088] | 1.000 |
+| RSNA (n = 14863) | E vs unedited | Kimi K3.1 Pro E (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.944 | 0.944 | +0.000 [-0.000, +0.000] | 0.084 |
+| RSNA (n = 14863) | E vs re-trained layer | Kimi K3.1 Pro E (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.944 | 0.944 | +0.000 [-0.001, +0.001] | 0.398 |
+| RSNA (n = 14863) | H vs unedited | Kimi K3.1 Pro H (mean of 3) | fine-tuned ResNet-50, unedited unedited (mean of 1) | 0.942 | 0.944 | -0.002 [-0.003, -0.001] | 1.000 |
+| RSNA (n = 14863) | H vs re-trained layer | Kimi K3.1 Pro H (mean of 3) | last layer re-trained on the 306 practice images retrained-layer (mean of 1) | 0.942 | 0.944 | -0.002 [-0.003, -0.001] | 0.999 |
+| Kermany (n = 618) | A vs data-matched CNN | Claude Fable 5.2 A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.809 | 0.734 | +0.075 [+0.047, +0.104] | 0.000 |
+| Kermany (n = 618) | A vs fully trained CNN | Claude Fable 5.2 A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.809 | 0.882 | -0.073 [-0.091, -0.056] | 1.000 |
+| Kermany (n = 618) | A vs edge filters + rule | Claude Fable 5.2 A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.809 | 0.893 | -0.084 [-0.108, -0.061] | 1.000 |
+| Kermany (n = 618) | C vs data-matched CNN | Claude Fable 5.2 C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.684 | 0.734 | -0.049 [-0.101, +0.002] | 0.967 |
+| Kermany (n = 618) | C vs fully trained CNN | Claude Fable 5.2 C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.684 | 0.882 | -0.197 [-0.235, -0.160] | 1.000 |
+| Kermany (n = 618) | C vs edge filters + rule | Claude Fable 5.2 C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.684 | 0.893 | -0.209 [-0.245, -0.172] | 1.000 |
+| Kermany (n = 618) | B vs data-matched CNN | Claude Fable 5.2 B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.870 | 0.734 | +0.136 [+0.091, +0.184] | 0.000 |
+| Kermany (n = 618) | B vs fully trained CNN | Claude Fable 5.2 B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.870 | 0.882 | -0.012 [-0.041, +0.019] | 0.772 |
+| Kermany (n = 618) | B vs edge filters + rule | Claude Fable 5.2 B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.870 | 0.893 | -0.023 [-0.043, -0.003] | 0.985 |
+| Kermany (n = 618) | D vs data-matched CNN | Claude Fable 5.2 D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.835 | 0.734 | +0.101 [+0.056, +0.149] | 0.000 |
+| Kermany (n = 618) | D vs fully trained CNN | Claude Fable 5.2 D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.835 | 0.882 | -0.047 [-0.077, -0.017] | 1.000 |
+| Kermany (n = 618) | D vs edge filters + rule | Claude Fable 5.2 D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.835 | 0.893 | -0.058 [-0.082, -0.034] | 1.000 |
+| Kermany (n = 618) | F vs data-matched CNN | Claude Fable 5.2 F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.859 | 0.734 | +0.125 [+0.078, +0.174] | 0.000 |
+| Kermany (n = 618) | F vs fully trained CNN | Claude Fable 5.2 F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.859 | 0.882 | -0.023 [-0.053, +0.008] | 0.929 |
+| Kermany (n = 618) | F vs edge filters + rule | Claude Fable 5.2 F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.859 | 0.893 | -0.035 [-0.056, -0.011] | 0.999 |
+| Kermany (n = 618) | R vs edge filters + rule | Claude Fable 5.2 R (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.886 | 0.893 | -0.007 [-0.028, +0.015] | 0.746 |
+| Kermany (n = 618) | R vs edge filters + logistic regression | Claude Fable 5.2 R (mean of 3) | edge filter bank + logistic regression (782 practice images) edge-logreg (mean of 1) | 0.886 | 0.913 | -0.027 [-0.058, +0.004] | 0.955 |
+| Kermany (n = 618) | R vs own network (F) | Claude Fable 5.2 R (mean of 3) | Claude Fable 5.2 F (mean of 3) | 0.886 | 0.859 | +0.027 [+0.014, +0.040] | 0.000 |
+| Kermany (n = 618) | F vs data-matched CNN | Claude Fable 5.2 (chat) F (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.876 | 0.734 | +0.143 [+0.095, +0.192] | 0.000 |
+| Kermany (n = 618) | F vs fully trained CNN | Claude Fable 5.2 (chat) F (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.876 | 0.882 | -0.006 [-0.037, +0.026] | 0.640 |
+| Kermany (n = 618) | F vs edge filters + rule | Claude Fable 5.2 (chat) F (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.876 | 0.893 | -0.017 [-0.038, +0.005] | 0.938 |
+| Kermany (n = 618) | A vs data-matched CNN | GPT-6 (chat) A (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.519 | 0.734 | -0.214 [-0.275, -0.156] | 1.000 |
+| Kermany (n = 618) | A vs fully trained CNN | GPT-6 (chat) A (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.519 | 0.882 | -0.363 [-0.408, -0.320] | 1.000 |
+| Kermany (n = 618) | A vs edge filters + rule | GPT-6 (chat) A (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.519 | 0.893 | -0.374 [-0.421, -0.327] | 1.000 |
+| Kermany (n = 618) | C vs data-matched CNN | GPT-6 (chat) C (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.599 | 0.734 | -0.135 [-0.188, -0.081] | 1.000 |
+| Kermany (n = 618) | C vs fully trained CNN | GPT-6 (chat) C (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.599 | 0.882 | -0.283 [-0.323, -0.243] | 1.000 |
+| Kermany (n = 618) | C vs edge filters + rule | GPT-6 (chat) C (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.599 | 0.893 | -0.295 [-0.338, -0.251] | 1.000 |
+| Kermany (n = 618) | B vs data-matched CNN | GPT-6 (chat) B (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.737 | 0.734 | +0.003 [-0.044, +0.053] | 0.452 |
+| Kermany (n = 618) | B vs fully trained CNN | GPT-6 (chat) B (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.737 | 0.882 | -0.145 [-0.175, -0.114] | 1.000 |
+| Kermany (n = 618) | B vs edge filters + rule | GPT-6 (chat) B (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.737 | 0.893 | -0.156 [-0.194, -0.119] | 1.000 |
+| Kermany (n = 618) | D vs data-matched CNN | GPT-6 (chat) D (mean of 1) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.745 | 0.734 | +0.011 [-0.037, +0.062] | 0.321 |
+| Kermany (n = 618) | D vs fully trained CNN | GPT-6 (chat) D (mean of 1) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.745 | 0.882 | -0.137 [-0.168, -0.106] | 1.000 |
+| Kermany (n = 618) | D vs edge filters + rule | GPT-6 (chat) D (mean of 1) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.745 | 0.893 | -0.149 [-0.185, -0.112] | 1.000 |
+| Kermany (n = 618) | F vs data-matched CNN | GPT-6 (chat) F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.859 | 0.734 | +0.126 [+0.093, +0.161] | 0.000 |
+| Kermany (n = 618) | F vs fully trained CNN | GPT-6 (chat) F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.859 | 0.882 | -0.022 [-0.047, +0.002] | 0.966 |
+| Kermany (n = 618) | F vs edge filters + rule | GPT-6 (chat) F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.859 | 0.893 | -0.034 [-0.049, -0.019] | 1.000 |
+| Kermany (n = 618) | A vs data-matched CNN | GPT-6.2 A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.637 | 0.734 | -0.096 [-0.151, -0.040] | 1.000 |
+| Kermany (n = 618) | A vs fully trained CNN | GPT-6.2 A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.637 | 0.882 | -0.244 [-0.283, -0.206] | 1.000 |
+| Kermany (n = 618) | A vs edge filters + rule | GPT-6.2 A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.637 | 0.893 | -0.256 [-0.298, -0.212] | 1.000 |
+| Kermany (n = 618) | C vs data-matched CNN | GPT-6.2 C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.711 | 0.734 | -0.023 [-0.070, +0.026] | 0.808 |
+| Kermany (n = 618) | C vs fully trained CNN | GPT-6.2 C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.711 | 0.882 | -0.171 [-0.204, -0.137] | 1.000 |
+| Kermany (n = 618) | C vs edge filters + rule | GPT-6.2 C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.711 | 0.893 | -0.182 [-0.219, -0.147] | 1.000 |
+| Kermany (n = 618) | B vs data-matched CNN | GPT-6.2 B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.793 | 0.734 | +0.059 [+0.018, +0.103] | 0.002 |
+| Kermany (n = 618) | B vs fully trained CNN | GPT-6.2 B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.793 | 0.882 | -0.089 [-0.113, -0.064] | 1.000 |
+| Kermany (n = 618) | B vs edge filters + rule | GPT-6.2 B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.793 | 0.893 | -0.100 [-0.125, -0.074] | 1.000 |
+| Kermany (n = 618) | D vs data-matched CNN | GPT-6.2 D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.814 | 0.734 | +0.080 [+0.035, +0.126] | 0.001 |
+| Kermany (n = 618) | D vs fully trained CNN | GPT-6.2 D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.814 | 0.882 | -0.068 [-0.097, -0.040] | 1.000 |
+| Kermany (n = 618) | D vs edge filters + rule | GPT-6.2 D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.814 | 0.893 | -0.079 [-0.105, -0.053] | 1.000 |
+| Kermany (n = 618) | F vs data-matched CNN | GPT-6.2 F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.847 | 0.734 | +0.114 [+0.077, +0.151] | 0.000 |
+| Kermany (n = 618) | F vs fully trained CNN | GPT-6.2 F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.847 | 0.882 | -0.034 [-0.058, -0.013] | 1.000 |
+| Kermany (n = 618) | F vs edge filters + rule | GPT-6.2 F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.847 | 0.893 | -0.046 [-0.062, -0.030] | 1.000 |
+| Kermany (n = 618) | R vs edge filters + rule | GPT-6.2 R (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.841 | 0.893 | -0.052 [-0.069, -0.036] | 1.000 |
+| Kermany (n = 618) | R vs edge filters + logistic regression | GPT-6.2 R (mean of 3) | edge filter bank + logistic regression (782 practice images) edge-logreg (mean of 1) | 0.841 | 0.913 | -0.072 [-0.107, -0.039] | 1.000 |
+| Kermany (n = 618) | R vs own network (F) | GPT-6.2 R (mean of 3) | GPT-6.2 F (mean of 3) | 0.841 | 0.847 | -0.006 [-0.021, +0.008] | 0.805 |
+| Kermany (n = 618) | A vs data-matched CNN | Kimi K3.1 Pro A (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.422 | 0.734 | -0.312 [-0.379, -0.244] | 1.000 |
+| Kermany (n = 618) | A vs fully trained CNN | Kimi K3.1 Pro A (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.422 | 0.882 | -0.460 [-0.510, -0.410] | 1.000 |
+| Kermany (n = 618) | A vs edge filters + rule | Kimi K3.1 Pro A (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.422 | 0.893 | -0.472 [-0.523, -0.418] | 1.000 |
+| Kermany (n = 618) | C vs data-matched CNN | Kimi K3.1 Pro C (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.396 | 0.734 | -0.337 [-0.403, -0.268] | 1.000 |
+| Kermany (n = 618) | C vs fully trained CNN | Kimi K3.1 Pro C (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.396 | 0.882 | -0.486 [-0.535, -0.436] | 1.000 |
+| Kermany (n = 618) | C vs edge filters + rule | Kimi K3.1 Pro C (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.396 | 0.893 | -0.497 [-0.546, -0.442] | 1.000 |
+| Kermany (n = 618) | B vs data-matched CNN | Kimi K3.1 Pro B (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.890 | 0.734 | +0.157 [+0.116, +0.199] | 0.000 |
+| Kermany (n = 618) | B vs fully trained CNN | Kimi K3.1 Pro B (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.890 | 0.882 | +0.009 [-0.019, +0.035] | 0.268 |
+| Kermany (n = 618) | B vs edge filters + rule | Kimi K3.1 Pro B (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.890 | 0.893 | -0.003 [-0.018, +0.013] | 0.636 |
+| Kermany (n = 618) | D vs data-matched CNN | Kimi K3.1 Pro D (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.806 | 0.734 | +0.073 [+0.039, +0.109] | 0.000 |
+| Kermany (n = 618) | D vs fully trained CNN | Kimi K3.1 Pro D (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.806 | 0.882 | -0.075 [-0.095, -0.056] | 1.000 |
+| Kermany (n = 618) | D vs edge filters + rule | Kimi K3.1 Pro D (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.806 | 0.893 | -0.087 [-0.103, -0.070] | 1.000 |
+| Kermany (n = 618) | F vs data-matched CNN | Kimi K3.1 Pro F (mean of 3) | same CNN, gradient-trained on the 782 practice images CNN-782 (mean of 2) | 0.846 | 0.734 | +0.112 [+0.082, +0.143] | 0.000 |
+| Kermany (n = 618) | F vs fully trained CNN | Kimi K3.1 Pro F (mean of 3) | same CNN, gradient-trained on 4,424 images CNN-4424 (mean of 2) | 0.846 | 0.882 | -0.036 [-0.060, -0.012] | 0.998 |
+| Kermany (n = 618) | F vs edge filters + rule | Kimi K3.1 Pro F (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.846 | 0.893 | -0.047 [-0.064, -0.031] | 1.000 |
+| Kermany (n = 618) | R vs edge filters + rule | Kimi K3.1 Pro R (mean of 3) | edge filter bank + selection rule (no gradients) edge-rule (mean of 1) | 0.843 | 0.893 | -0.050 [-0.066, -0.036] | 1.000 |
+| Kermany (n = 618) | R vs edge filters + logistic regression | Kimi K3.1 Pro R (mean of 3) | edge filter bank + logistic regression (782 practice images) edge-logreg (mean of 1) | 0.843 | 0.913 | -0.070 [-0.103, -0.038] | 1.000 |
+| Kermany (n = 618) | R vs own network (F) | Kimi K3.1 Pro R (mean of 3) | Kimi K3.1 Pro F (mean of 3) | 0.843 | 0.846 | -0.003 [-0.016, +0.010] | 0.661 |

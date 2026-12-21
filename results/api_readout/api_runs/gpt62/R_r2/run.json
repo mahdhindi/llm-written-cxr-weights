@@ -1,0 +1,110 @@
+{
+  "condition": "R",
+  "run": 2,
+  "model_requested": "gpt-6.2-astra",
+  "model_reported": [
+    "gpt-6.2-astra"
+  ],
+  "provider": "openai",
+  "tag": "gpt62",
+  "llm_label": "gpt62-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 128000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "OpenAI Responses API, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [
+    "example_01_PNEUMONIA.png",
+    "example_02_NORMAL.png",
+    "example_03_PNEUMONIA.png",
+    "example_04_NORMAL.png",
+    "example_05_NORMAL.png",
+    "example_06_PNEUMONIA.png",
+    "example_07_PNEUMONIA.png",
+    "example_08_NORMAL.png",
+    "example_09_PNEUMONIA.png",
+    "example_10_PNEUMONIA.png",
+    "example_11_NORMAL.png",
+    "example_12_NORMAL.png",
+    "example_13_NORMAL.png",
+    "example_14_NORMAL.png",
+    "example_15_PNEUMONIA.png",
+    "example_16_PNEUMONIA.png",
+    "examples_contact_sheet.png"
+  ],
+  "practice_passes": 5,
+  "finished": true,
+  "wall_seconds": 196.9,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "gpt-6.2-astra",
+      "seconds": 33.6,
+      "input_tokens": 6531,
+      "output_tokens": 1735,
+      "reasoning_tokens": 1069,
+      "cached_input_tokens": 6528
+    },
+    {
+      "turn": 1,
+      "model": "gpt-6.2-astra",
+      "seconds": 19.5,
+      "input_tokens": 10833,
+      "output_tokens": 1121,
+      "reasoning_tokens": 415,
+      "cached_input_tokens": 6528
+    },
+    {
+      "turn": 2,
+      "model": "gpt-6.2-astra",
+      "seconds": 32.3,
+      "input_tokens": 15175,
+      "output_tokens": 1689,
+      "reasoning_tokens": 1003,
+      "cached_input_tokens": 10830
+    },
+    {
+      "turn": 3,
+      "model": "gpt-6.2-astra",
+      "seconds": 37.8,
+      "input_tokens": 19497,
+      "output_tokens": 1912,
+      "reasoning_tokens": 1244,
+      "cached_input_tokens": 15172
+    },
+    {
+      "turn": 4,
+      "model": "gpt-6.2-astra",
+      "seconds": 20.0,
+      "input_tokens": 23801,
+      "output_tokens": 1197,
+      "reasoning_tokens": 581,
+      "cached_input_tokens": 19494
+    },
+    {
+      "turn": 5,
+      "model": "gpt-6.2-astra",
+      "seconds": 15.6,
+      "input_tokens": 28053,
+      "output_tokens": 1051,
+      "reasoning_tokens": 62,
+      "cached_input_tokens": 23798
+    }
+  ],
+  "tokens": {
+    "input": 103890,
+    "output": 8705,
+    "reasoning": 4374,
+    "cached_input": 82350,
+    "cache_write": 0
+  },
+  "api_errors_retried": 0,
+  "cost_usd_reported": null,
+  "scoring_output": [
+    "# Condition R: readout on the fixed filter bank (official test folder, n = 618)\n\n| Readout on 16 fixed filters | How | Test AUROC [95% CI] | Sens. | Spec. |\n|---|---|---|---|---|\n| Readout written by gpt62-API | no training; 5 practice passes + filter report | 0.845 [0.811, 0.875] | 0.910 | 0.528 |\n| Selection rule (mechanical rival) | top-64 of 256 features by separation on the 782 practice images; no gradients | 0.893 [0.865, 0.918] | 0.000 | 1.000 |\n| Logistic regression (trained) | on the 782 practice images, C=1.0 by 5-fold CV | 0.927 [0.907, 0.946] | 0.992 | 0.420 |"
+  ],
+  "scoring_ok": true
+}

@@ -1,0 +1,48 @@
+{
+  "features": "16 fixed filters (checks.gabor_bank) x 4x4 grid = 256",
+  "readout_file": "api_runs/fable52/R_r1/final.py",
+  "llm": "fable52-API",
+  "practice_passes": 11,
+  "n_test": 618,
+  "rows": [
+    {
+      "model": "Readout written by fable52-API",
+      "how": "no training; 11 practice passes + filter report",
+      "auroc": 0.8892468427352148,
+      "auroc_ci": [
+        0.8632405137094821,
+        0.9137122004111176
+      ],
+      "accuracy": 0.8171521035598706,
+      "sensitivity": 0.8656330749354005,
+      "specificity": 0.7359307359307359,
+      "features_used": 60
+    },
+    {
+      "model": "Selection rule (mechanical rival)",
+      "how": "top-64 of 256 features by separation on the 782 practice images; no gradients",
+      "auroc": 0.8932402653332886,
+      "auroc_ci": [
+        0.8654028738589187,
+        0.9180545326379949
+      ],
+      "accuracy": 0.3737864077669903,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "k": 64
+    },
+    {
+      "model": "Logistic regression (trained)",
+      "how": "on the 782 practice images, C=1.0 by 5-fold CV",
+      "auroc": 0.9274919740036021,
+      "auroc_ci": [
+        0.9070076967907055,
+        0.9461673822534479
+      ],
+      "accuracy": 0.7783171521035599,
+      "sensitivity": 0.9922480620155039,
+      "specificity": 0.4199134199134199,
+      "C": 1.0
+    }
+  ]
+}

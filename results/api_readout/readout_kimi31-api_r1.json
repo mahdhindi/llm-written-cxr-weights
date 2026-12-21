@@ -1,0 +1,48 @@
+{
+  "features": "16 fixed filters (checks.gabor_bank) x 4x4 grid = 256",
+  "readout_file": "api_runs/kimi31/R_r1/final.py",
+  "llm": "kimi31-API",
+  "practice_passes": 12,
+  "n_test": 618,
+  "rows": [
+    {
+      "model": "Readout written by kimi31-API",
+      "how": "no training; 12 practice passes + filter report",
+      "auroc": 0.8411132364620736,
+      "auroc_ci": [
+        0.8063562259601175,
+        0.8701180311108277
+      ],
+      "accuracy": 0.7330097087378641,
+      "sensitivity": 0.9509043927648578,
+      "specificity": 0.36796536796536794,
+      "features_used": 32
+    },
+    {
+      "model": "Selection rule (mechanical rival)",
+      "how": "top-64 of 256 features by separation on the 782 practice images; no gradients",
+      "auroc": 0.8932402653332886,
+      "auroc_ci": [
+        0.8654028738589187,
+        0.9180545326379949
+      ],
+      "accuracy": 0.3737864077669903,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "k": 64
+    },
+    {
+      "model": "Logistic regression (trained)",
+      "how": "on the 782 practice images, C=1.0 by 5-fold CV",
+      "auroc": 0.9274919740036021,
+      "auroc_ci": [
+        0.9070076967907055,
+        0.9461673822534479
+      ],
+      "accuracy": 0.7783171521035599,
+      "sensitivity": 0.9922480620155039,
+      "specificity": 0.4199134199134199,
+      "C": 1.0
+    }
+  ]
+}

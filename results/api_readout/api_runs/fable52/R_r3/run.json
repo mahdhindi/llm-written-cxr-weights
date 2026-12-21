@@ -1,0 +1,166 @@
+{
+  "condition": "R",
+  "run": 3,
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+    "claude-fable-5-2"
+  ],
+  "provider": "anthropic",
+  "tag": "fable52",
+  "llm_label": "fable52-API",
+  "settings": {
+    "reasoning_effort": "high",
+    "max_output_tokens": 64000,
+    "keep_chars": 60000,
+    "head_lines": 40,
+    "transport": "Anthropic Messages API (streamed), adaptive thinking, effort via output_config, automatic prompt caching, full history resent each turn",
+    "notes": []
+  },
+  "images_attached": [
+    "example_01_PNEUMONIA.png",
+    "example_02_NORMAL.png",
+    "example_03_PNEUMONIA.png",
+    "example_04_NORMAL.png",
+    "example_05_NORMAL.png",
+    "example_06_PNEUMONIA.png",
+    "example_07_PNEUMONIA.png",
+    "example_08_NORMAL.png",
+    "example_09_PNEUMONIA.png",
+    "example_10_PNEUMONIA.png",
+    "example_11_NORMAL.png",
+    "example_12_NORMAL.png",
+    "example_13_NORMAL.png",
+    "example_14_NORMAL.png",
+    "example_15_PNEUMONIA.png",
+    "example_16_PNEUMONIA.png",
+    "examples_contact_sheet.png"
+  ],
+  "practice_passes": 9,
+  "finished": true,
+  "wall_seconds": 828.8,
+  "calls": [
+    {
+      "turn": 0,
+      "model": "claude-fable-5-2",
+      "seconds": 132.9,
+      "input_tokens": 7664,
+      "output_tokens": 11925,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 7660,
+      "cache_write_tokens": 0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 1,
+      "model": "claude-fable-5-2",
+      "seconds": 84.1,
+      "input_tokens": 13312,
+      "output_tokens": 8027,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 7660,
+      "cache_write_tokens": 5648,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 2,
+      "model": "claude-fable-5-2",
+      "seconds": 175.4,
+      "input_tokens": 18772,
+      "output_tokens": 16083,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 13308,
+      "cache_write_tokens": 5460,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 3,
+      "model": "claude-fable-5-2",
+      "seconds": 73.9,
+      "input_tokens": 24541,
+      "output_tokens": 7211,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 18768,
+      "cache_write_tokens": 5769,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 4,
+      "model": "claude-fable-5-2",
+      "seconds": 37.4,
+      "input_tokens": 30178,
+      "output_tokens": 3766,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 24537,
+      "cache_write_tokens": 5637,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 5,
+      "model": "claude-fable-5-2",
+      "seconds": 60.7,
+      "input_tokens": 35659,
+      "output_tokens": 6106,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 30174,
+      "cache_write_tokens": 5481,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 6,
+      "model": "claude-fable-5-2",
+      "seconds": 43.9,
+      "input_tokens": 41437,
+      "output_tokens": 4288,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 35655,
+      "cache_write_tokens": 5778,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 7,
+      "model": "claude-fable-5-2",
+      "seconds": 69.6,
+      "input_tokens": 47201,
+      "output_tokens": 6689,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 41433,
+      "cache_write_tokens": 5764,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 8,
+      "model": "claude-fable-5-2",
+      "seconds": 64.9,
+      "input_tokens": 53191,
+      "output_tokens": 6760,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 47197,
+      "cache_write_tokens": 5990,
+      "stop_reason": "end_turn"
+    },
+    {
+      "turn": 9,
+      "model": "claude-fable-5-2",
+      "seconds": 28.8,
+      "input_tokens": 59141,
+      "output_tokens": 3062,
+      "reasoning_tokens": null,
+      "cached_input_tokens": 53187,
+      "cache_write_tokens": 5950,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "tokens": {
+    "input": 331096,
+    "output": 73917,
+    "reasoning": 0,
+    "cached_input": 279579,
+    "cache_write": 51477
+  },
+  "api_errors_retried": 0,
+  "cost_usd_reported": null,
+  "scoring_output": [
+    "# Condition R: readout on the fixed filter bank (official test folder, n = 618)\n\n| Readout on 16 fixed filters | How | Test AUROC [95% CI] | Sens. | Spec. |\n|---|---|---|---|---|\n| Readout written by fable52-API | no training; 9 practice passes + filter report | 0.893 [0.867, 0.917] | 0.866 | 0.732 |\n| Selection rule (mechanical rival) | top-64 of 256 features by separation on the 782 practice images; no gradients | 0.893 [0.865, 0.918] | 0.000 | 1.000 |\n| Logistic regression (trained) | on the 782 practice images, C=1.0 by 5-fold CV | 0.927 [0.907, 0.946] | 0.992 | 0.420 |"
+  ],
+  "scoring_ok": true
+}

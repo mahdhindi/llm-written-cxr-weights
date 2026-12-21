@@ -1,0 +1,48 @@
+{
+  "features": "16 fixed filters (checks.gabor_bank) x 4x4 grid = 256",
+  "readout_file": "api_runs/gpt62/R_r2/final.py",
+  "llm": "gpt62-API",
+  "practice_passes": 5,
+  "n_test": 618,
+  "rows": [
+    {
+      "model": "Readout written by gpt62-API",
+      "how": "no training; 5 practice passes + filter report",
+      "auroc": 0.8452856359833105,
+      "auroc_ci": [
+        0.8113847662525804,
+        0.8748861519994797
+      ],
+      "accuracy": 0.7669902912621359,
+      "sensitivity": 0.9095607235142119,
+      "specificity": 0.5281385281385281,
+      "features_used": 104
+    },
+    {
+      "model": "Selection rule (mechanical rival)",
+      "how": "top-64 of 256 features by separation on the 782 practice images; no gradients",
+      "auroc": 0.8932402653332886,
+      "auroc_ci": [
+        0.8654028738589187,
+        0.9180545326379949
+      ],
+      "accuracy": 0.3737864077669903,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "k": 64
+    },
+    {
+      "model": "Logistic regression (trained)",
+      "how": "on the 782 practice images, C=1.0 by 5-fold CV",
+      "auroc": 0.9274919740036021,
+      "auroc_ci": [
+        0.9070076967907055,
+        0.9461673822534479
+      ],
+      "accuracy": 0.7783171521035599,
+      "sensitivity": 0.9922480620155039,
+      "specificity": 0.4199134199134199,
+      "C": 1.0
+    }
+  ]
+}

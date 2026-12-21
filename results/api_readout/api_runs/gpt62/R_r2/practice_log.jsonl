@@ -1,0 +1,5 @@
+{"pass_no": 1, "budget": 20, "readout": "api_runs/gpt62/R_r2/pass_01.py", "n": 256, "time": "2026-12-20 14:34:35", "auroc": 0.7784132098268224, "accuracy": 0.73828125, "recall": 0.9895287958115183, "specificity": 0.0}
+{"pass_no": 2, "budget": 20, "readout": "api_runs/gpt62/R_r2/pass_02.py", "n": 256, "time": "2026-12-20 14:35:00", "auroc": 0.9433375367801599, "accuracy": 0.87890625, "recall": 0.8871794871794871, "specificity": 0.8524590163934426}
+{"pass_no": 3, "budget": 20, "readout": "api_runs/gpt62/R_r2/pass_03.py", "n": 256, "time": "2026-12-20 14:35:37", "auroc": 0.9359221859221859, "accuracy": 0.875, "recall": 0.9230769230769231, "specificity": 0.7567567567567568}
+{"pass_no": 4, "budget": 20, "readout": "api_runs/gpt62/R_r2/pass_04.py", "n": 256, "time": "2026-12-20 14:36:19", "auroc": 0.9571486105517519, "accuracy": 0.89453125, "recall": 0.9162303664921466, "specificity": 0.8307692307692308}
+{"pass_no": 5, "budget": 20, "readout": "api_runs/gpt62/R_r2/pass_05.py", "n": 256, "time": "2026-12-20 14:36:44", "auroc": 0.9456268706351846, "accuracy": 0.890625, "recall": 0.8917525773195877, "specificity": 0.8870967741935484}
