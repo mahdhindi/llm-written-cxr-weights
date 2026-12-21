@@ -168,19 +168,21 @@ def decompose(model, images, rows, dev, batch=256):
     from torch.utils.data import DataLoader
     from .dataset import CachedCXR, build_transform
     model = model.to(dev).eval()
-    wfc = model.fc.weight.detach().reshape(32, 4, 4)
+    wfc = model.fc.weight.detach().reshape(32, 4, 4).double()
+    bias = float(model.fc.bias.item())
     cells, chans, logits = [], [], []
     with torch.no_grad():
         for x, _ in DataLoader(CachedCXR(images, rows, build_transform(224, False, None)), batch, shuffle=False, num_workers=2):
             x = x.to(dev)
-            h = F.max_pool2d(F.relu(model.conv1(x)), 2)
+            g = x[:, :1] * 0.229 + 0.485                            # as WrittenCNN.forward: back to one channel in [0, 1]
+            h = F.max_pool2d(F.relu(model.conv1(g)), 2)
             h = F.max_pool2d(F.relu(model.conv2(h)), 2)
-            p = model.pool(h)                                       # [B, 32, 4, 4]
+            p = model.pool(h).double()                              # [B, 32, 4, 4]; float64 so the parts add exactly
             part = p * wfc                                          # [B, 32, 4, 4]
             cells.append(part.sum(1).reshape(len(x), 16).cpu().numpy())
             chans.append(part.sum((2, 3)).cpu().numpy())
-            logits.append(model(x).squeeze(1).cpu().numpy())
-    return np.concatenate(logits), np.concatenate(cells), np.concatenate(chans), float(model.fc.bias.item())
+            logits.append((part.sum((1, 2, 3)) + bias).cpu().numpy())
+    return np.concatenate(logits), np.concatenate(cells), np.concatenate(chans), bias
 
 
 def conv1_ablation(model, images, rows, dev, y):
@@ -200,17 +202,20 @@ def cmd_regions(a):
     import pandas as pd, torch
     from . import written
     from .dataset import load_index
-    from .external import auroc
+    from .external import auroc, cnn_scores
     from .models import WrittenCNN
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     OUT.mkdir(parents=True, exist_ok=True)
     df, ki = load_index(a.data, 224); kte = df[df.split == "test"].reset_index(drop=True)
     sites = {"Kermany": (ki, kte)}
-    if Path("data/external/rsna_index.csv").exists():
-        sites["RSNA"] = (np.load("data/external/rsna_224.npy", mmap_mode="r"), pd.read_csv("data/external/rsna_index.csv"))
+    ext = Path(a.ext)
+    if (ext / "rsna_index.csv").exists():
+        sites["RSNA"] = (np.load(ext / "rsna_224.npy", mmap_mode="r"), pd.read_csv(ext / "rsna_index.csv"))
+    else:
+        print(f"  !! no RSNA images in {ext}: Kermany only")
     nets = [(m, r + 1, f) for m, fs in F_RUNS.items() for r, f in enumerate(fs)]
     nets += [(m, 0, str(Path(a.runs) / Path(f).relative_to("runs"))) for m, f in TRAINED.items()]
-    rows, worst = [], 0.0
+    rows, worst, rel = [], 0.0, 0.0
     for model_name, run, f in nets:
         if f.endswith(".pt"):
             if not Path(f).exists():
@@ -221,6 +226,8 @@ def cmd_regions(a):
         for site, (imgs, idx) in sites.items():
             y = idx.label.to_numpy().astype(int)
             logit, cells, chans, bias = decompose(m, imgs, idx, dev)
+            mod = cnn_scores(m, imgs, idx, dev)                     # the model's own float32 logit
+            rel = max(rel, float((np.abs(logit - mod) / np.maximum(1.0, np.abs(mod))).max()))
             worst = max(worst, float(np.abs(cells.sum(1) + bias - logit).max()), float(np.abs(chans.sum(1) + bias - logit).max()))
             base = auroc(y, logit)
             common = dict(model=model_name, run=run, site=site, auroc=base)
@@ -237,10 +244,10 @@ def cmd_regions(a):
                     rows.append(dict(common, kind="filter", index=c, auroc_drop=dd))
         print(f"  {model_name} r{run}: done", flush=True)
     pd.DataFrame(rows).to_csv(OUT / "regions_channels.csv", index=False)
-    (OUT / "decomposition_check.json").write_text(json.dumps(dict(max_abs_error=worst)))
-    print(f"[explain] decomposition check: parts + bias = logit within {worst:.2e}")
-    if worst > 1e-4:
-        raise SystemExit("decomposition does not sum to the logit")
+    (OUT / "decomposition_check.json").write_text(json.dumps(dict(parts_sum_max_abs_error=worst, vs_model_max_rel_error=rel)))
+    print(f"[explain] parts + bias = logit within {worst:.1e} (float64); vs the model's float32 logit within {rel:.1e} (relative)")
+    if worst > 1e-5 or rel > 1e-4:
+        raise SystemExit("decomposition check failed")
 
 
 def main(argv=None):
@@ -248,6 +255,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("filters")
     p = sub.add_parser("regions"); p.add_argument("--data", default="data"); p.add_argument("--runs", default="runs")
+    p.add_argument("--ext", default="data/external")
     a = ap.parse_args(argv)
     {"filters": cmd_filters, "regions": cmd_regions}[a.cmd](a)
 
