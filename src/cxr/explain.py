@@ -47,8 +47,18 @@ PROFILE_FLOOR = 0.10        # profile values below this share of its largest |va
 TYPES = ("unused", "brightness", "edge", "line", "texture", "blob")
 
 
-def measure(k):
-    """Descriptors and type of one 5x5 kernel by the fixed rules above."""
+# POST-HOC REVISION (added after scoring, reported only as a sensitivity analysis beside the frozen rules):
+# two defects showed up when the frozen rules met the networks, both independent of what any LLM claimed:
+#  (a) a zero-sum centre-surround (sharp centre minus a wide Gaussian) is one-signed in most of its energy and was
+#      typed "brightness", although it gives no response on uniform areas -> brightness now also needs |sum| / (5
+#      * norm) >= ZERO_SUM;
+#  (b) odd (antisymmetric) diagonal derivatives with a spread-out spectrum were typed "blob" by the isotropy test,
+#      although a blob is even -> the edge test now comes before the isotropy test.
+ZERO_SUM = 0.10              # a single-pixel sampler scores 0.20, a zero-sum filter 0
+
+
+def measure(k, rules="frozen"):
+    """Descriptors and type of one 5x5 kernel by the fixed rules above (rules="revised": the post-hoc revision)."""
     k = np.asarray(k, dtype=np.float64).reshape(5, 5)
     energy = float((k ** 2).sum()); dc = float(k.sum())
     d = dict(energy=energy, dc=dc, dc_ratio=0.0, concentration=0.0, odd_share=0.0, freq=0.0, flips=0, minority_share=0.0, orientation=np.nan, type="unused", sign="")
@@ -79,8 +89,13 @@ def measure(k):
         prof = np.array([z[t == v].mean() for v in range(t.min(), t.max() + 1)])
         keep = prof[np.abs(prof) >= PROFILE_FLOOR * np.abs(prof).max()]
         d["flips"] = int((np.sign(keep[1:]) != np.sign(keep[:-1])).sum())
-    if d["minority_share"] < MINORITY_SIGN and d["odd_share"] <= ODD_EDGE:
+    bright_ok = d["minority_share"] < MINORITY_SIGN and d["odd_share"] <= ODD_EDGE
+    if rules == "revised":
+        bright_ok = bright_ok and d["dc_ratio"] >= ZERO_SUM
+    if bright_ok:
         d["type"] = "brightness"; d["sign"] = "bright" if dc > 0 else "dark"
+    elif rules == "revised" and d["odd_share"] > ODD_EDGE:
+        d["type"] = "edge"
     elif d["concentration"] < ISO_R:
         d["type"] = "blob"; d["sign"] = "bright centre" if k[2, 2] > 0 else "dark centre"
     elif d["odd_share"] > ODD_EDGE:
@@ -152,8 +167,9 @@ def cmd_filters(a):
         W, b = _conv1(f)
         kernels[f"{model}|{run}"] = W
         for i in range(W.shape[0]):
-            d = measure(W[i]); cos, name = nearest_textbook(W[i])
-            rows.append(dict(model=model, run=run, filter=i, bias=float(b[i]), nearest_textbook=name, nearest_cos=cos, **d))
+            d = measure(W[i]); cos, name = nearest_textbook(W[i]); r = measure(W[i], "revised")
+            rows.append(dict(model=model, run=run, filter=i, bias=float(b[i]), nearest_textbook=name, nearest_cos=cos, **d,
+                             type_revised=r["type"], orientation_revised=r["orientation"]))
     import pandas as pd
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "filters_measured.csv", index=False)

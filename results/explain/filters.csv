@@ -1,0 +1,193 @@
+model,run,filter,stated_type,stated_orient,quote,measured_type,measured_orient,measured_type_revised,nearest_textbook,nearest_cos,type_match,orient_match,type_match_revised,orient_match_revised
+GPT-6 (chat),1,0,brightness,,Local mean brightness,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+GPT-6 (chat),1,1,brightness,,Darkness below 0.50,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+GPT-6 (chat),1,2,brightness,,Brightness above 0.35,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+GPT-6 (chat),1,3,brightness,,Brightness above 0.60,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+GPT-6 (chat),1,4,blob,,Bright central area relative to its surroundings,blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7431268098581189,True,,True,
+GPT-6 (chat),1,5,blob,,Dark central area relative to its surroundings,blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7431268098581189,True,,True,
+GPT-6 (chat),1,6,edge,90.0,Brightening rightward,edge,90.0,edge,Sobel x (vertical edges),0.5163977887627492,True,True,True,True
+GPT-6 (chat),1,7,edge,90.0,Brightening leftward,edge,90.0,edge,Sobel x (vertical edges),0.5163977887627492,True,True,True,True
+GPT-6 (chat),1,8,edge,0.0,Brightening downward,edge,0.0,edge,Sobel y (horizontal edges),0.5163977887627492,True,True,True,True
+GPT-6 (chat),1,9,edge,0.0,Brightening upward,edge,0.0,edge,Sobel y (horizontal edges),0.5163977887627492,True,True,True,True
+GPT-6 (chat),1,10,line,0.0,Horizontal bright lines,line,0.0,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.9441284769294728,True,True,True,True
+GPT-6 (chat),1,11,line,0.0,Horizontal dark lines,line,0.0,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.9441284769294728,True,True,True,True
+GPT-6 (chat),1,12,line,90.0,Vertical bright lines,line,90.0,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.9441284769294728,True,True,True,True
+GPT-6 (chat),1,13,line,90.0,Vertical dark lines,line,90.0,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.9441284769294728,True,True,True,True
+GPT-6 (chat),1,14,line,135.0,Diagonal bright lines,line,135.0,line,"Gabor, wavelength 2.5 px, waves along 135 deg",0.7065968932283722,True,True,True,True
+GPT-6 (chat),1,15,line,45.0,Antidiagonal bright lines,line,45.0,line,"Gabor, wavelength 2.5 px, waves along 45 deg",0.7065968525829743,True,True,True,True
+GPT-6.2,1,0,brightness,,smoothed brightness,brightness,,brightness,brightness (mean),0.8526315407085865,True,,True,
+GPT-6.2,1,1,brightness,,its complement,brightness,,brightness,brightness (mean),0.8526315407085865,True,,True,
+GPT-6.2,1,2,brightness,,brightness shortfall below 0.08,brightness,,brightness,brightness (mean),0.8526315407085865,True,,True,
+GPT-6.2,1,3,brightness,,brightness shortfall below 0.18,brightness,,brightness,brightness (mean),0.8526315407085865,True,,True,
+GPT-6.2,1,4,brightness,,brightness shortfall below 0.38,brightness,,brightness,brightness (mean),0.8526315407085865,True,,True,
+GPT-6.2,1,5,brightness,,brightness shortfall below 0.55,brightness,,brightness,brightness (mean),0.8526315407085865,True,,True,
+GPT-6.2,1,6,edge,0.0,top/bottom difference,edge,0.0,edge,Sobel y (horizontal edges),0.8377078280710166,True,True,True,True
+GPT-6.2,1,7,edge,0.0,"top/bottom difference, opposite polarity",edge,0.0,edge,Sobel y (horizontal edges),0.8377078280710166,True,True,True,True
+GPT-6.2,1,8,edge,90.0,left/right difference,edge,90.0,edge,Sobel x (vertical edges),0.8377078280710166,True,True,True,True
+GPT-6.2,1,9,edge,90.0,"left/right difference, opposite polarity",edge,90.0,edge,Sobel x (vertical edges),0.8377078280710166,True,True,True,True
+GPT-6.2,1,10,edge,,one diagonal,edge,45.0,edge,Sobel x (vertical edges),0.5889681496367849,True,,True,
+GPT-6.2,1,11,edge,,"one diagonal, opposite polarity",edge,45.0,edge,Sobel x (vertical edges),0.5889681496367849,True,,True,
+GPT-6.2,1,12,edge,,the other diagonal,edge,135.0,edge,Sobel x (vertical edges),0.5889681496367849,True,,True,
+GPT-6.2,1,13,edge,,"the other diagonal, opposite polarity",edge,135.0,edge,Sobel x (vertical edges),0.5889681496367849,True,,True,
+GPT-6.2,1,14,edge,0.0,copy of 6 with threshold 1/16 (caps a boundary's response),edge,0.0,edge,Sobel y (horizontal edges),0.8377078280710166,True,True,True,True
+GPT-6.2,1,15,edge,0.0,copy of 7 with threshold 1/16,edge,0.0,edge,Sobel y (horizontal edges),0.8377078280710166,True,True,True,True
+Claude Fable 5.2,1,0,brightness,,darkness ramp relu(0.06 - local mean),brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,1,1,brightness,,darkness ramp t=0.14,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,1,2,line,90.0,left over from probes (vertical ridge); unused by conv2,line,89.9914531832222,line,"Gabor, wavelength 6.0 px, waves along 0 deg",0.8897390572729356,True,True,True,True
+Claude Fable 5.2,1,3,brightness,,darkness ramp t=0.30,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,1,4,brightness,,darkness ramp t=0.38,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,1,5,edge,0.0,left over from probes (low-threshold horizontal edge); unused by conv2,edge,0.0,edge,Sobel y (horizontal edges),0.6622661922888566,True,True,True,True
+Claude Fable 5.2,1,6,brightness,,darkness ramp t=0.60,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,1,7,brightness,,darkness ramp t=0.75,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,1,8,edge,0.0,"horizontal edges, one polarity (ribs, diaphragm)",edge,0.0,edge,Sobel y (horizontal edges),0.6622661922888566,True,True,True,True
+Claude Fable 5.2,1,9,edge,0.0,"horizontal edges, other polarity",edge,0.0,edge,Sobel y (horizontal edges),0.6622661922888566,True,True,True,True
+Claude Fable 5.2,1,10,edge,90.0,"vertical edges, one polarity (heart and mediastinal borders)",edge,90.0,edge,Sobel x (vertical edges),0.6622661922888566,True,True,True,True
+Claude Fable 5.2,1,11,edge,90.0,"vertical edges, other polarity",edge,90.0,edge,Sobel x (vertical edges),0.6622661922888566,True,True,True,True
+Claude Fable 5.2,1,12,edge,,one of the two diagonal edge directions (sloping ribs),edge,45.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+Claude Fable 5.2,1,13,edge,,the other diagonal edge direction,edge,135.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+Claude Fable 5.2,1,14,line,,thin bright ridge at rib width (centre-surround),blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7431268098581191,False,,False,
+Claude Fable 5.2,1,15,blob,,one-pixel Laplacian for fine sharpness,blob,,blob,Laplacian,0.9486832841217506,True,,True,
+Kimi K3.1 Pro,1,0,brightness,,normalized binomial/Gaussian-like local intensity,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+Kimi K3.1 Pro,1,1,brightness,,thresholded darkness below 0.45,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+Kimi K3.1 Pro,1,2,brightness,,brightness above 0.35,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+Kimi K3.1 Pro,1,3,brightness,,brightness above 0.60,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+Kimi K3.1 Pro,1,4,edge,90.0,"horizontal derivative, positive",edge,90.0,edge,Sobel x (vertical edges),0.8728715743807335,True,True,True,True
+Kimi K3.1 Pro,1,5,edge,90.0,"horizontal derivative, negative",edge,90.0,edge,Sobel x (vertical edges),0.8728715743807335,True,True,True,True
+Kimi K3.1 Pro,1,6,edge,0.0,"vertical derivative, positive",edge,0.0,edge,Sobel y (horizontal edges),0.8728715743807335,True,True,True,True
+Kimi K3.1 Pro,1,7,edge,0.0,"vertical derivative, negative",edge,0.0,edge,Sobel y (horizontal edges),0.8728715743807335,True,True,True,True
+Kimi K3.1 Pro,1,8,edge,,diagonal derivative,edge,135.0,edge,Sobel x (vertical edges),0.617213410696327,True,,True,
+Kimi K3.1 Pro,1,9,edge,,"diagonal derivative, opposite sign",edge,135.0,edge,Sobel x (vertical edges),0.617213410696327,True,,True,
+Kimi K3.1 Pro,1,10,edge,,diagonal derivative (other),edge,44.99999999999999,edge,Sobel x (vertical edges),0.617213410696327,True,,True,
+Kimi K3.1 Pro,1,11,edge,,"diagonal derivative (other), opposite sign",edge,44.99999999999999,edge,Sobel x (vertical edges),0.617213410696327,True,,True,
+Kimi K3.1 Pro,1,12,blob,,fine center-surround residual,brightness,,blob,Laplacian,0.95700991805683,False,,True,
+Kimi K3.1 Pro,1,13,blob,,"fine center-surround residual, opposite sign",brightness,,blob,Laplacian,0.95700991805683,False,,True,
+Kimi K3.1 Pro,1,14,brightness,,unsmoothed center intensity,brightness,,brightness,Laplacian,0.8944271778677518,True,,True,
+Kimi K3.1 Pro,1,15,brightness,,deeper darkness below 0.30,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+GPT-6 (chat),2,0,brightness,,five-by-five mean brightness,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+GPT-6 (chat),2,1,brightness,,its complement,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+GPT-6 (chat),2,2,blob,,bright central detail relative to a surrounding ring,blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7431268098581191,True,,True,
+GPT-6 (chat),2,3,blob,,dark central detail relative to a surrounding ring,blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7431268098581191,True,,True,
+GPT-6 (chat),2,4,edge,90.0,horizontal gradient,edge,90.0,edge,Sobel x (vertical edges),0.5163977887627492,True,True,True,True
+GPT-6 (chat),2,5,edge,90.0,"horizontal gradient, opposite polarity",edge,90.0,edge,Sobel x (vertical edges),0.5163977887627492,True,True,True,True
+GPT-6 (chat),2,6,edge,0.0,vertical gradient,edge,0.0,edge,Sobel y (horizontal edges),0.5163977887627492,True,True,True,True
+GPT-6 (chat),2,7,edge,0.0,"vertical gradient, opposite polarity",edge,0.0,edge,Sobel y (horizontal edges),0.5163977887627492,True,True,True,True
+GPT-6 (chat),2,8,edge,,first diagonal gradient,edge,45.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+GPT-6 (chat),2,9,edge,,"first diagonal gradient, opposite polarity",edge,45.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+GPT-6 (chat),2,10,edge,,second diagonal gradient,edge,135.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+GPT-6 (chat),2,11,edge,,"second diagonal gradient, opposite polarity",edge,135.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+GPT-6 (chat),2,12,line,0.0,bright horizontal lines,line,0.0,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.9441284769294728,True,True,True,True
+GPT-6 (chat),2,13,line,0.0,dark horizontal lines,line,0.0,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.9441284769294728,True,True,True,True
+GPT-6 (chat),2,14,line,90.0,bright vertical lines,line,90.0,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.9441284769294728,True,True,True,True
+GPT-6 (chat),2,15,line,90.0,dark vertical lines,line,90.0,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.9441284769294728,True,True,True,True
+GPT-6.2,2,0,brightness,,smoothed intensity,brightness,,brightness,brightness (mean),0.8526315471843674,True,,True,
+GPT-6.2,2,1,brightness,,its complement,brightness,,brightness,brightness (mean),0.8526315471843674,True,,True,
+GPT-6.2,2,2,brightness,,intensity threshold 0.06,brightness,,brightness,brightness (mean),0.8526315471843674,True,,True,
+GPT-6.2,2,3,brightness,,intensity threshold 0.18,brightness,,brightness,brightness (mean),0.8526315471843674,True,,True,
+GPT-6.2,2,4,brightness,,intensity threshold 0.34,brightness,,brightness,brightness (mean),0.8526315471843674,True,,True,
+GPT-6.2,2,5,brightness,,intensity threshold 0.52,brightness,,brightness,brightness (mean),0.8526315471843674,True,,True,
+GPT-6.2,2,6,brightness,,intensity threshold 0.72,brightness,,brightness,brightness (mean),0.8526315471843674,True,,True,
+GPT-6.2,2,7,edge,0.0,edges brightening toward the bottom,edge,0.0,edge,Sobel y (horizontal edges),0.6622661922888566,True,True,True,True
+GPT-6.2,2,8,edge,0.0,edges brightening toward the top,edge,0.0,edge,Sobel y (horizontal edges),0.6622661922888566,True,True,True,True
+GPT-6.2,2,9,edge,90.0,edges brightening toward the right,edge,90.0,edge,Sobel x (vertical edges),0.6622661922888566,True,True,True,True
+GPT-6.2,2,10,edge,90.0,edges brightening toward the left,edge,90.0,edge,Sobel x (vertical edges),0.6622661922888566,True,True,True,True
+GPT-6.2,2,11,line,,bright ridge at one rib slope,line,151.16292370740177,line,"Gabor, wavelength 6.0 px, waves along 135 deg",0.8183730278648217,True,,True,
+GPT-6.2,2,12,line,,bright ridge at the other rib slope,line,28.841056658452672,line,"Gabor, wavelength 6.0 px, waves along 45 deg",0.8183730278648217,True,,True,
+GPT-6.2,2,13,line,0.0,"bright ridge, horizontal",line,0.0,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.9441284769294728,True,True,True,True
+GPT-6.2,2,14,blob,,fine bright detail against a surrounding ring,brightness,,blob,Laplacian,0.8677218185345542,False,,True,
+GPT-6.2,2,15,blob,,fine dark detail against a surrounding ring,brightness,,blob,Laplacian,0.8677218185345542,False,,True,
+Claude Fable 5.2,2,0,brightness,,4*relu(0.06 - blur): black padding,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+Claude Fable 5.2,2,1,brightness,,darker than 0.34 ramp,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+Claude Fable 5.2,2,2,brightness,,darker than 0.48 ramp,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+Claude Fable 5.2,2,3,brightness,,darker than 0.62 ramp,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+Claude Fable 5.2,2,4,edge,0.0,"smoothed derivative, bright below, threshold 0.08",edge,0.0,edge,Sobel y (horizontal edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,5,edge,0.0,"smoothed derivative, bright above, threshold 0.08",edge,0.0,edge,Sobel y (horizontal edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,6,edge,90.0,"smoothed derivative, bright right, threshold 0.08",edge,90.0,edge,Sobel x (vertical edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,7,edge,90.0,"smoothed derivative, bright left, threshold 0.08",edge,90.0,edge,Sobel x (vertical edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,8,edge,0.0,"smoothed derivative, bright below, threshold 0.24",edge,0.0,edge,Sobel y (horizontal edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,9,edge,0.0,"smoothed derivative, bright above, threshold 0.24",edge,0.0,edge,Sobel y (horizontal edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,10,edge,90.0,"smoothed derivative, bright right, threshold 0.24",edge,90.0,edge,Sobel x (vertical edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,11,edge,90.0,"smoothed derivative, bright left, threshold 0.24",edge,90.0,edge,Sobel x (vertical edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,12,edge,0.0,"smoothed derivative, bright below, threshold 0.4",edge,0.0,edge,Sobel y (horizontal edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,13,edge,0.0,"smoothed derivative, bright above, threshold 0.4",edge,0.0,edge,Sobel y (horizontal edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,14,edge,90.0,"smoothed derivative, bright right, threshold 0.4",edge,90.0,edge,Sobel x (vertical edges),0.8728715766104708,True,True,True,True
+Claude Fable 5.2,2,15,edge,90.0,"smoothed derivative, bright left, threshold 0.4",edge,90.0,edge,Sobel x (vertical edges),0.8728715766104708,True,True,True,True
+Kimi K3.1 Pro,2,0,brightness,,local mean intensity,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Kimi K3.1 Pro,2,1,blob,,positive fine centre-surround residual,brightness,,blob,Laplacian,0.9128709157723184,False,,True,
+Kimi K3.1 Pro,2,2,blob,,negative fine centre-surround residual,brightness,,blob,Laplacian,0.9128709157723184,False,,True,
+Kimi K3.1 Pro,2,3,edge,90.0,positive horizontal derivative,edge,90.0,edge,Sobel x (vertical edges),0.8593378642709144,True,True,True,True
+Kimi K3.1 Pro,2,4,edge,90.0,negative horizontal derivative,edge,90.0,edge,Sobel x (vertical edges),0.8593378642709144,True,True,True,True
+Kimi K3.1 Pro,2,5,edge,0.0,positive vertical derivative,edge,0.0,edge,Sobel y (horizontal edges),0.8593378642709144,True,True,True,True
+Kimi K3.1 Pro,2,6,edge,0.0,negative vertical derivative,edge,0.0,edge,Sobel y (horizontal edges),0.8593378642709144,True,True,True,True
+Kimi K3.1 Pro,2,7,edge,,positive diagonal derivative,blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,
+Kimi K3.1 Pro,2,8,edge,,negative diagonal derivative,blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,
+Kimi K3.1 Pro,2,9,edge,,positive diagonal derivative (other),blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,
+Kimi K3.1 Pro,2,10,edge,,negative diagonal derivative (other),blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,
+Kimi K3.1 Pro,2,11,line,90.0,bright vertical line,line,89.99444925810916,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.8835834992016937,True,True,True,True
+Kimi K3.1 Pro,2,12,line,90.0,dark vertical line,line,89.99444925810916,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.8835834992016937,True,True,True,True
+Kimi K3.1 Pro,2,13,line,0.0,bright horizontal line,line,0.0055507418908575,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.8835835003537554,True,True,True,True
+Kimi K3.1 Pro,2,14,line,0.0,dark horizontal line,line,0.0055507418908575,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.8835835003537554,True,True,True,True
+Kimi K3.1 Pro,2,15,brightness,,Gaussian-smoothed intensity,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+GPT-6 (chat),3,0,brightness,,smoothed brightness,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+GPT-6 (chat),3,1,brightness,,smoothed darkness,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+GPT-6 (chat),3,2,brightness,,brightness above 0.30,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+GPT-6 (chat),3,3,brightness,,brightness above 0.55,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+GPT-6 (chat),3,4,brightness,,brightness above 0.80,brightness,,brightness,brightness (mean),0.7314285441807342,True,,True,
+GPT-6 (chat),3,5,blob,,fine bright detail,blob,,blob,"Gabor, wavelength 6.0 px, waves along 45 deg",0.7599066836048044,True,,True,
+GPT-6 (chat),3,6,blob,,fine dark detail,blob,,blob,"Gabor, wavelength 6.0 px, waves along 45 deg",0.7599066836048044,True,,True,
+GPT-6 (chat),3,7,edge,90.0,vertical edges,edge,90.0,edge,Sobel x (vertical edges),0.8728715743807335,True,True,True,True
+GPT-6 (chat),3,8,edge,90.0,"vertical edges, opposite polarity",edge,90.0,edge,Sobel x (vertical edges),0.8728715743807335,True,True,True,True
+GPT-6 (chat),3,9,edge,0.0,horizontal edges,edge,0.0,edge,Sobel y (horizontal edges),0.8728715743807335,True,True,True,True
+GPT-6 (chat),3,10,edge,0.0,"horizontal edges, opposite polarity",edge,0.0,edge,Sobel y (horizontal edges),0.8728715743807335,True,True,True,True
+GPT-6 (chat),3,11,edge,,one diagonal direction,edge,44.99999999999999,edge,Sobel x (vertical edges),0.6172134118181511,True,,True,
+GPT-6 (chat),3,12,edge,,"one diagonal direction, opposite polarity",edge,44.99999999999999,edge,Sobel x (vertical edges),0.6172134118181511,True,,True,
+GPT-6 (chat),3,13,edge,,the other diagonal direction,edge,135.0,edge,Sobel x (vertical edges),0.6172134118181511,True,,True,
+GPT-6 (chat),3,14,edge,,"the other diagonal direction, opposite polarity",edge,135.0,edge,Sobel x (vertical edges),0.6172134118181511,True,,True,
+GPT-6 (chat),3,15,line,0.0,horizontal bright ridges,line,0.0,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.9124019487835442,True,True,True,True
+GPT-6.2,3,0,brightness,,smooth intensity (bright envelope),brightness,,brightness,brightness (mean),0.7762564963214393,True,,True,
+GPT-6.2,3,1,brightness,,its complement (dark envelope),brightness,,brightness,brightness (mean),0.7762564963214393,True,,True,
+GPT-6.2,3,2,line,0.0,"bright line, horizontal",line,0.0001042031273783,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.987848677467766,True,True,True,True
+GPT-6.2,3,3,line,0.0,"dark line, horizontal",line,0.0001042031273783,line,"Gabor, wavelength 4.0 px, waves along 90 deg",0.987848677467766,True,True,True,True
+GPT-6.2,3,4,line,135.0,"bright line, sloped down-right",line,154.60500648637878,line,"Gabor, wavelength 4.0 px, waves along 135 deg",0.8336890959317351,True,True,True,True
+GPT-6.2,3,5,line,135.0,"dark line, sloped down-right",line,154.60500648637878,line,"Gabor, wavelength 4.0 px, waves along 135 deg",0.8336890959317351,True,True,True,True
+GPT-6.2,3,6,line,45.0,"bright line, sloped up-right",line,25.396048681219497,line,"Gabor, wavelength 4.0 px, waves along 45 deg",0.8336890948826584,True,True,True,True
+GPT-6.2,3,7,line,45.0,"dark line, sloped up-right",line,25.396048681219497,line,"Gabor, wavelength 4.0 px, waves along 45 deg",0.8336890948826584,True,True,True,True
+GPT-6.2,3,8,line,90.0,"bright line, vertical",line,89.99989579687262,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.9878486772208336,True,True,True,True
+GPT-6.2,3,9,line,90.0,"dark line, vertical",line,89.99989579687262,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.9878486772208336,True,True,True,True
+GPT-6.2,3,10,edge,0.0,signed vertical intensity change,edge,0.0,edge,Sobel y (horizontal edges),0.7153225951012392,True,True,True,True
+GPT-6.2,3,11,edge,0.0,"signed vertical intensity change, other sign",edge,0.0,edge,Sobel y (horizontal edges),0.7153225951012392,True,True,True,True
+GPT-6.2,3,12,edge,90.0,signed horizontal intensity change,edge,90.0,edge,Sobel x (vertical edges),0.7153225951012392,True,True,True,True
+GPT-6.2,3,13,edge,90.0,"signed horizontal intensity change, other sign",edge,90.0,edge,Sobel x (vertical edges),0.7153225951012392,True,True,True,True
+GPT-6.2,3,14,blob,,small bright spot,blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7525989015455935,True,,True,
+GPT-6.2,3,15,blob,,small dark spot,blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7525989015455935,True,,True,
+Claude Fable 5.2,3,0,brightness,,local mean brightness,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,3,1,brightness,,pure black (letterbox bars),brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,3,2,brightness,,dark excess relu(0.40 - mean),brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,3,3,brightness,,bright excess relu(mean - 0.60),brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Claude Fable 5.2,3,4,edge,0.0,"horizontal edge (ribs, diaphragm)",edge,0.0,edge,Sobel y (horizontal edges),0.5163977887627492,True,True,True,True
+Claude Fable 5.2,3,5,edge,0.0,"horizontal edge, other polarity",edge,0.0,edge,Sobel y (horizontal edges),0.5163977887627492,True,True,True,True
+Claude Fable 5.2,3,6,edge,90.0,"vertical edge (heart border, chest wall)",edge,90.0,edge,Sobel x (vertical edges),0.5163977887627492,True,True,True,True
+Claude Fable 5.2,3,7,edge,90.0,"vertical edge, other polarity",edge,90.0,edge,Sobel x (vertical edges),0.5163977887627492,True,True,True,True
+Claude Fable 5.2,3,8,edge,,diagonal edge orientation,edge,45.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+Claude Fable 5.2,3,9,edge,,diagonal edge orientation,edge,45.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+Claude Fable 5.2,3,10,edge,,diagonal edge orientation,edge,135.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+Claude Fable 5.2,3,11,edge,,diagonal edge orientation,edge,135.0,edge,Sobel x (vertical edges),0.3872983415720619,True,,True,
+Claude Fable 5.2,3,12,blob,,on-centre spot (thin bright lines),blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7431268098581191,True,,True,
+Claude Fable 5.2,3,13,blob,,off-centre spot (thin dark gaps),blob,,blob,"Gabor, wavelength 6.0 px, waves along 90 deg",0.7431268098581191,True,,True,
+Claude Fable 5.2,3,14,blob,,fine Laplacian,blob,,blob,Laplacian,0.9486832841217506,True,,True,
+Claude Fable 5.2,3,15,blob,,"fine Laplacian, other polarity",blob,,blob,Laplacian,0.9486832841217506,True,,True,
+Kimi K3.1 Pro,3,0,brightness,,local mean,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Kimi K3.1 Pro,3,1,brightness,,thresholded intensity,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Kimi K3.1 Pro,3,2,brightness,,darkness,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Kimi K3.1 Pro,3,3,edge,90.0,horizontal derivative,edge,90.0,edge,Sobel x (vertical edges),1.0000000179482318,True,True,True,True
+Kimi K3.1 Pro,3,4,edge,90.0,"horizontal derivative, opposite sign",edge,90.0,edge,Sobel x (vertical edges),1.0000000179482318,True,True,True,True
+Kimi K3.1 Pro,3,5,edge,0.0,vertical derivative,edge,0.0,edge,Sobel y (horizontal edges),1.0000000179482318,True,True,True,True
+Kimi K3.1 Pro,3,6,edge,0.0,"vertical derivative, opposite sign",edge,0.0,edge,Sobel y (horizontal edges),1.0000000179482318,True,True,True,True
+Kimi K3.1 Pro,3,7,edge,,diagonal derivative,blob,,edge,Sobel x (vertical edges),0.6666666786321546,False,,True,
+Kimi K3.1 Pro,3,8,edge,,"diagonal derivative, opposite sign",blob,,edge,Sobel x (vertical edges),0.6666666786321546,False,,True,
+Kimi K3.1 Pro,3,9,blob,,centre-surround response,blob,,blob,Laplacian,0.9486832841217506,True,,True,
+Kimi K3.1 Pro,3,10,blob,,"centre-surround response, opposite sign",blob,,blob,Laplacian,0.9486832841217506,True,,True,
+Kimi K3.1 Pro,3,11,brightness,,sampled intensity,brightness,,brightness,Laplacian,0.8944271778677518,True,,True,
+Kimi K3.1 Pro,3,12,brightness,,fixed intensity threshold 0.50,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Kimi K3.1 Pro,3,13,brightness,,fixed intensity threshold (darkness) 0.18,brightness,,brightness,brightness (mean),0.9999999627470976,True,,True,
+Kimi K3.1 Pro,3,14,blob,,difference-of-Gaussians response,blob,,blob,"Gabor, wavelength 6.0 px, waves along 0 deg",0.8477141745027222,True,,True,
+Kimi K3.1 Pro,3,15,blob,,"difference-of-Gaussians response, opposite sign",blob,,blob,"Gabor, wavelength 6.0 px, waves along 0 deg",0.8477141745027222,True,,True,
