@@ -185,12 +185,12 @@ For three runs we report mean $\pm$ sample standard deviation.
 \centering
 \caption{Test AUROC on the pediatric test collection (Kermany, $n{=}618$) and, unchanged, on adult radiographs (RSNA, $n{=}14{,}863$). API models: mean\,$\pm$\,SD of three runs. GPT-6: one chat run (F: three). E and H are scored on the 312-child half of the pediatric test collection. The GPT-6 E and H edits were written for a first fine-tuned checkpoint trained with the same seed and settings (there: unedited 0.954, E 0.954, H 0.976); shown here applied unchanged to the checkpoint used by all API runs.}
 \label{tab:main}
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{2.1pt}
 \footnotesize
-\begin{tabular}{@{}lcccc@{\hspace{10pt}}cccc@{}}
+\begin{tabular}{@{}lcccc@{\hspace{6pt}}cccc@{}}
 \toprule
  & \multicolumn{4}{c}{Pediatric test (Kermany)} & \multicolumn{4}{c}{Adult external (RSNA)} \\
-\cmidrule(r{10pt}){2-5}\cmidrule{6-9}
+\cmidrule(r{6pt}){2-5}\cmidrule{6-9}
 Condition & GPT-6 & GPT-6.2 & Fable 5.2 & Kimi K3.1 & GPT-6 & GPT-6.2 & Fable 5.2 & Kimi K3.1 \\
 \midrule
 A\; zero-shot & 0.519 & \pmsd{0.637}{0.031} & \pmsd{0.809}{0.024} & \pmsd{0.422}{0.024} & 0.520 & \pmsd{0.690}{0.025} & \pmsd{0.756}{0.019} & \pmsd{0.516}{0.042} \\
@@ -270,8 +270,8 @@ A second coder, the LLM Gemini Neon (Google; not otherwise used in the study), c
 \centering
 \caption{The LLMs' explanations against their F networks (three per model). Filters: stated type matches measured type, frozen rules (revised rules); orientations: matched of those stated and scored, frozen (revised) rules. Cells and channels: Spearman correlation between stated importance and measured importance (mean absolute contribution; AUROC drop when removed), per network; ``unif.'': uniform readout, nothing to rank. Last column: channels carrying 80\% of the total AUROC drop.}
 \label{tab:explain}
-\setlength{\tabcolsep}{2pt}
-\footnotesize
+\setlength{\tabcolsep}{1.6pt}
+\scriptsize
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Model & Type & Orient. & Cells $\rho$ & Channels $\rho$ & Ch.\,80\% \\
