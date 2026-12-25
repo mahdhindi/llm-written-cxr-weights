@@ -263,12 +263,12 @@ Where LLM-written networks transfer well, their filters, not only their readouts
 The LLM-written filters are clean, symmetric textbook kernels (Fig.~\ref{fig:atlas}).
 Under the frozen rules the measured type matched the stated type for 179 of 192 filters (Table~\ref{tab:explain}); after correcting the two rule defects, for 191.
 The one remaining mismatch is a filter Fable called ``a thin bright ridge (centre-surround)'' whose weights are isotropic.
-Every one of the 84 stated orientations matched; 31 edge and line filters, mostly diagonal, were described without a direction and could not be scored.
-A second coder, the LLM Gemini Neon (Google; not otherwise used in the study), coded the 48-filter sample from the same codebook without seeing the primary codes: type agreed for 48 of 48 filters (Cohen's $\kappa=1.00$) and orientation for 45 of 48 ($\kappa=0.90$). Two disagreements were plain ``diagonal derivative'' claims that the primary coder had left unscored, although the codebook assigns them $135^\circ$; scored that way, 85 of 86 orientations match. The third was a description that refers to another filter, visible to the primary coder in the transcript but not on the sheet. \todo{agreement of the human second coder, when available}
+Under the frozen rules all 86 stated orientations matched. Under the revised rules 86 of 90 did; the four exceptions are Kimi filters described as a ``diagonal derivative'', whose edges run at $45^\circ$ rather than the $135^\circ$ that the codebook assigns to ``diagonal'', because the phrase can name the direction of the derivative rather than of the edge. Another 25 edge and line filters, mostly diagonal, were described without a direction and could not be scored.
+A second coder, the LLM Gemini Neon (Google; not otherwise used in the study), coded the 48-filter sample from the same codebook without seeing the primary codes: type agreed for 48 of 48 filters (Cohen's $\kappa=1.00$) and orientation for 45 of 48 ($\kappa=0.90$). Two disagreements were plain ``diagonal derivative'' claims that the primary coder had left without an orientation, although the codebook assigns them $135^\circ$; an author (M.H.) adjudicated in favour of the codebook, and all six such claims were recoded before the scores above were computed. The third was a description that refers to another filter, whose direction the primary coder read from the transcript; it was kept.
 
 \begin{table}[t]
 \centering
-\caption{The LLMs' explanations against their F networks (three per model). Filters: stated type matches measured type, frozen rules (revised rules); orientations: stated and matched. Cells and channels: Spearman correlation between stated importance and measured importance (mean absolute contribution; AUROC drop when removed), per network; ``unif.'': uniform readout, nothing to rank. Last column: channels carrying 80\% of the total AUROC drop.}
+\caption{The LLMs' explanations against their F networks (three per model). Filters: stated type matches measured type, frozen rules (revised rules); orientations: matched of those stated and scored, frozen (revised) rules. Cells and channels: Spearman correlation between stated importance and measured importance (mean absolute contribution; AUROC drop when removed), per network; ``unif.'': uniform readout, nothing to rank. Last column: channels carrying 80\% of the total AUROC drop.}
 \label{tab:explain}
 \setlength{\tabcolsep}{2pt}
 \footnotesize
@@ -276,10 +276,10 @@ A second coder, the LLM Gemini Neon (Google; not otherwise used in the study), c
 \toprule
 Model & Type & Orient. & Cells $\rho$ & Channels $\rho$ & Ch.\,80\% \\
 \midrule
-GPT-6 & 48 (48) & 23/23 & 0.93, unif., unif. & 0.36, $-$0.87, -- & 1, 2, 1 \\
-GPT-6.2 & 46 (48) & 23/23 & 0.79, 0.23, 0.54 & 0.37, 0.03, $-$0.01 & 9, 3, 3 \\
-Fable 5.2 & 47 (47) & 22/22 & 0.89, 0.98, 0.97 & 0.05, 0.26, $-$0.36 & 9, 6, 6 \\
-Kimi K3.1 & 38 (48) & 16/16 & unif., unif., 0.92 & 0.80, 0.17, -- & 1, 3, 1 \\
+GPT-6 & 48 (48) & 23/23 (23/23) & 0.93, unif., unif. & 0.36, $-$0.87, -- & 1, 2, 1 \\
+GPT-6.2 & 46 (48) & 23/23 (23/23) & 0.79, 0.23, 0.54 & 0.37, 0.03, $-$0.01 & 9, 3, 3 \\
+Fable 5.2 & 47 (47) & 22/22 (22/22) & 0.89, 0.98, 0.97 & 0.05, 0.26, $-$0.36 & 9, 6, 6 \\
+Kimi K3.1 & 38 (48) & 18/18 (18/22) & unif., unif., 0.92 & 0.80, 0.17, -- & 1, 3, 1 \\
 \midrule
 Trained CNN & -- & -- & -- & -- & 9, 11 \\
 \bottomrule
@@ -335,7 +335,7 @@ Varam et al.~\cite{varam2026} found that no LLM improved a well-trained EEG netw
 Development used one pediatric collection and external validation one adult collection, with a different label definition; a second pediatric site would separate age from site effects.
 GPT-6 ran one chat per condition (three for F).
 E and H use half of the pediatric test collection for feedback.
-The explainability analysis covers F networks only, with one primary coder.
+The explainability analysis covers F networks only, with one primary coder and an LLM as second coder.
 The LLMs' own compute is reported only as tokens, and model versions may change behind the same interface names.
 
 % =====================================================================

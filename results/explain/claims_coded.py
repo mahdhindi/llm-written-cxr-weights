@@ -88,8 +88,8 @@ CLAIMS[("Kimi K3.1 Pro", 1)] = [
     ("edge", 90, "horizontal derivative, negative"),
     ("edge", 0, "vertical derivative, positive"),
     ("edge", 0, "vertical derivative, negative"),
-    ("edge", None, "diagonal derivative"),
-    ("edge", None, "diagonal derivative, opposite sign"),
+    ("edge", 135, "diagonal derivative"),
+    ("edge", 135, "diagonal derivative, opposite sign"),
     ("edge", None, "diagonal derivative (other)"),
     ("edge", None, "diagonal derivative (other), opposite sign"),
     ("blob", None, "fine center-surround residual"),
@@ -155,8 +155,8 @@ CLAIMS[("Kimi K3.1 Pro", 2)] = [
     ("edge", 90, "negative horizontal derivative"),
     ("edge", 0, "positive vertical derivative"),
     ("edge", 0, "negative vertical derivative"),
-    ("edge", None, "positive diagonal derivative"),
-    ("edge", None, "negative diagonal derivative"),
+    ("edge", 135, "positive diagonal derivative"),
+    ("edge", 135, "negative diagonal derivative"),
     ("edge", None, "positive diagonal derivative (other)"),
     ("edge", None, "negative diagonal derivative (other)"),
     ("line", 90, "bright vertical line"),
@@ -236,8 +236,8 @@ CLAIMS[("Kimi K3.1 Pro", 3)] = [
     ("edge", 90, "horizontal derivative, opposite sign"),
     ("edge", 0, "vertical derivative"),
     ("edge", 0, "vertical derivative, opposite sign"),
-    ("edge", None, "diagonal derivative"),
-    ("edge", None, "diagonal derivative, opposite sign"),
+    ("edge", 135, "diagonal derivative"),
+    ("edge", 135, "diagonal derivative, opposite sign"),
     ("blob", None, "centre-surround response"),
     ("blob", None, "centre-surround response, opposite sign"),
     ("brightness", None, "sampled intensity"),
@@ -247,4 +247,7 @@ CLAIMS[("Kimi K3.1 Pro", 3)] = [
     ("blob", None, "difference-of-Gaussians response, opposite sign"),
 ]
 
+# ADJUDICATION (after the second coder, Gemini Neon, coded the 25% sample): plain "diagonal derivative" claims were
+# first left without an orientation; the codebook assigns "diagonal" with no other detail 135 deg, so all six such
+# Kimi claims (runs 1-3) are now coded 135, as the second coder and an author (MH) ruled.
 CLAIM_SOURCE_NOTE = {("Kimi K3.1 Pro", 3): "code comments only"}

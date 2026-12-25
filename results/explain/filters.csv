@@ -55,8 +55,8 @@ Kimi K3.1 Pro,1,4,edge,90.0,"horizontal derivative, positive",edge,90.0,edge,Sob
 Kimi K3.1 Pro,1,5,edge,90.0,"horizontal derivative, negative",edge,90.0,edge,Sobel x (vertical edges),0.8728715743807335,True,True,True,True
 Kimi K3.1 Pro,1,6,edge,0.0,"vertical derivative, positive",edge,0.0,edge,Sobel y (horizontal edges),0.8728715743807335,True,True,True,True
 Kimi K3.1 Pro,1,7,edge,0.0,"vertical derivative, negative",edge,0.0,edge,Sobel y (horizontal edges),0.8728715743807335,True,True,True,True
-Kimi K3.1 Pro,1,8,edge,,diagonal derivative,edge,135.0,edge,Sobel x (vertical edges),0.617213410696327,True,,True,
-Kimi K3.1 Pro,1,9,edge,,"diagonal derivative, opposite sign",edge,135.0,edge,Sobel x (vertical edges),0.617213410696327,True,,True,
+Kimi K3.1 Pro,1,8,edge,135.0,diagonal derivative,edge,135.0,edge,Sobel x (vertical edges),0.617213410696327,True,True,True,True
+Kimi K3.1 Pro,1,9,edge,135.0,"diagonal derivative, opposite sign",edge,135.0,edge,Sobel x (vertical edges),0.617213410696327,True,True,True,True
 Kimi K3.1 Pro,1,10,edge,,diagonal derivative (other),edge,44.99999999999999,edge,Sobel x (vertical edges),0.617213410696327,True,,True,
 Kimi K3.1 Pro,1,11,edge,,"diagonal derivative (other), opposite sign",edge,44.99999999999999,edge,Sobel x (vertical edges),0.617213410696327,True,,True,
 Kimi K3.1 Pro,1,12,blob,,fine center-surround residual,brightness,,blob,Laplacian,0.95700991805683,False,,True,
@@ -118,8 +118,8 @@ Kimi K3.1 Pro,2,3,edge,90.0,positive horizontal derivative,edge,90.0,edge,Sobel 
 Kimi K3.1 Pro,2,4,edge,90.0,negative horizontal derivative,edge,90.0,edge,Sobel x (vertical edges),0.8593378642709144,True,True,True,True
 Kimi K3.1 Pro,2,5,edge,0.0,positive vertical derivative,edge,0.0,edge,Sobel y (horizontal edges),0.8593378642709144,True,True,True,True
 Kimi K3.1 Pro,2,6,edge,0.0,negative vertical derivative,edge,0.0,edge,Sobel y (horizontal edges),0.8593378642709144,True,True,True,True
-Kimi K3.1 Pro,2,7,edge,,positive diagonal derivative,blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,
-Kimi K3.1 Pro,2,8,edge,,negative diagonal derivative,blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,
+Kimi K3.1 Pro,2,7,edge,135.0,positive diagonal derivative,blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,False
+Kimi K3.1 Pro,2,8,edge,135.0,negative diagonal derivative,blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,False
 Kimi K3.1 Pro,2,9,edge,,positive diagonal derivative (other),blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,
 Kimi K3.1 Pro,2,10,edge,,negative diagonal derivative (other),blob,,edge,Sobel x (vertical edges),0.2041241488955989,False,,True,
 Kimi K3.1 Pro,2,11,line,90.0,bright vertical line,line,89.99444925810916,line,"Gabor, wavelength 4.0 px, waves along 0 deg",0.8835834992016937,True,True,True,True
@@ -182,8 +182,8 @@ Kimi K3.1 Pro,3,3,edge,90.0,horizontal derivative,edge,90.0,edge,Sobel x (vertic
 Kimi K3.1 Pro,3,4,edge,90.0,"horizontal derivative, opposite sign",edge,90.0,edge,Sobel x (vertical edges),1.0000000179482318,True,True,True,True
 Kimi K3.1 Pro,3,5,edge,0.0,vertical derivative,edge,0.0,edge,Sobel y (horizontal edges),1.0000000179482318,True,True,True,True
 Kimi K3.1 Pro,3,6,edge,0.0,"vertical derivative, opposite sign",edge,0.0,edge,Sobel y (horizontal edges),1.0000000179482318,True,True,True,True
-Kimi K3.1 Pro,3,7,edge,,diagonal derivative,blob,,edge,Sobel x (vertical edges),0.6666666786321546,False,,True,
-Kimi K3.1 Pro,3,8,edge,,"diagonal derivative, opposite sign",blob,,edge,Sobel x (vertical edges),0.6666666786321546,False,,True,
+Kimi K3.1 Pro,3,7,edge,135.0,diagonal derivative,blob,,edge,Sobel x (vertical edges),0.6666666786321546,False,,True,False
+Kimi K3.1 Pro,3,8,edge,135.0,"diagonal derivative, opposite sign",blob,,edge,Sobel x (vertical edges),0.6666666786321546,False,,True,False
 Kimi K3.1 Pro,3,9,blob,,centre-surround response,blob,,blob,Laplacian,0.9486832841217506,True,,True,
 Kimi K3.1 Pro,3,10,blob,,"centre-surround response, opposite sign",blob,,blob,Laplacian,0.9486832841217506,True,,True,
 Kimi K3.1 Pro,3,11,brightness,,sampled intensity,brightness,,brightness,Laplacian,0.8944271778677518,True,,True,

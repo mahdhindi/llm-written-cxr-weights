@@ -54,6 +54,7 @@ def score_filters():
                          "type agrees (revised)": g.type_match_revised.sum(),
                          "orientation claims": g.orient_match.count(),
                          "orientation agrees": g.orient_match.apply(lambda v: int(v.dropna().astype(bool).sum())),
+                         "orientation claims (revised)": g.orient_match_revised.count(),
                          "orientation agrees (revised)": g.orient_match_revised.apply(lambda v: int(v.dropna().astype(bool).sum()))})
     return d, summ
 
@@ -104,8 +105,12 @@ def main():
               mism[["model", "run", "filter", "quote", "stated_type", "measured_type", "measured_type_revised"]].to_markdown(index=False), ""]
     print(summ.to_string())
     if (OUT / "regions_channels.csv").exists():
-        r = score_regions()
-        r.to_csv(OUT / "channels_cells_agreement.csv", index=False)
+        try:
+            r = score_regions()
+            r.to_csv(OUT / "channels_cells_agreement.csv", index=False)
+        except ImportError as err:   # e.g. no torch to read the weight files: reuse the saved table
+            print(f"[explain_score] {err}; reusing the saved channels_cells_agreement.csv")
+            r = pd.read_csv(OUT / "channels_cells_agreement.csv")
         lines += ["## Stated channel and cell importance against measured", "", r.round(3).to_markdown(index=False), ""]
         print(r.round(3).to_string())
     (OUT / "explain_agreement.md").write_text("\n".join(lines))
