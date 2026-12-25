@@ -1,0 +1,360 @@
+% =====================================================================
+%  IEEE Journal of Biomedical and Health Informatics (JBHI) submission.
+%  Written in IEEEtran (journal mode). For submission, the official
+%  colorized JBHI template can replace the first line with
+%     \documentclass[journal,twoside,web]{ieeecolor}
+%     \usepackage{jbhi}
+%  from the IEEE Template Selector; the text needs no other change.
+%  Compile with pdfLaTeX + BibTeX.
+% =====================================================================
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\graphicspath{{figures/}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\pmsd}[2]{#1\,$\pm$\,#2}
+
+\begin{document}
+
+\title{LLM-Written Classifier Weights for Pediatric Pneumonia: Multi-Model Replication, External Validation and a Test of the Models' Own Explanations}
+
+\author{Mahd~Hindi,
+        Khaled~AlHassani,
+        Abdulla~AlKaabi,
+        Fady~Alnajjar,
+        and~Salah~Bouktif%
+\thanks{The authors are with the College of Computing and AI, United Arab Emirates University, Al Ain, United Arab Emirates (e-mail: 700039878@uaeu.ac.ae; 201614667@uaeu.ac.ae; 700052990@uaeu.ac.ae; fady.alnajjar@uaeu.ac.ae; SalahB@uaeu.ac.ae).}%
+\thanks{An earlier version of this work, with two language models and no external validation or explainability analysis, is available as arXiv:2612.08165.}}
+
+\markboth{IEEE Journal of Biomedical and Health Informatics}%
+{Hindi \MakeLowercase{\textit{et al.}}: LLM-Written Classifier Weights for Pediatric Pneumonia}
+
+\maketitle
+
+\begin{abstract}
+\emph{Objective:} Medical image classifiers are trained by gradient descent. We test whether large language models can instead write a classifier's weights by reasoning, whether the resulting networks hold up at a different hospital, and whether the models' explanations of their networks are true.
+\emph{Methods:} Four language models (GPT-6, GPT-6.2, Claude Fable 5.2 and Kimi K3.1 Pro; three runs per condition for the last three) wrote every weight of a 5,569-parameter convolutional network for pneumonia detection in pediatric chest radiographs under five information conditions, and wrote or edited the last layer of a ResNet-50. Networks were scored once on the held-out pediatric test collection and, unchanged, on 14,863 adult radiographs from a different source. Rivals (gradient training, random search, fixed filter banks) received the same information. We compared every filter with the model's stated role.
+\emph{Results:} With feedback on their own channels, all models wrote working networks (pediatric test area under the receiver operating characteristic curve 0.85 to 0.86). On adult radiographs, the best language-model networks matched or exceeded the same network trained on all 4,424 training images (0.79 and 0.78 against 0.77), while a fixed edge-filter bank that had beaten them on children fell to 0.67. The models described their filters correctly, but which channels they said mattered barely predicted which did.
+\emph{Conclusion:} Language models can write medical classifiers that transfer across sites, through filters of their own design.
+\emph{Significance:} This is a gradient-free and inspectable route to small diagnostic models, whose stated rationale must still be checked.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Chest radiography, external validation, explainability, large language models, pneumonia, weight-space programming.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+\IEEEPARstart{E}{very} weight of a deployed medical image classifier is normally set by an optimizer that reads labeled data.
+Takehi et al.~\cite{takehi2026} reported a different route, \emph{weight-space programming}: a general-purpose large language model (LLM) reads a network's raw weights, reasons about what each part computes, and writes new values directly.
+It wrote game-playing networks from an all-zero start that beat a reinforcement-learning agent, and repaired faulty policies and language models by editing a few percent of their weights.
+Those successes came from tasks whose rules the LLM could read, or from models with one fault to remove; a medical image has neither a written specification nor a single bug.
+
+Several studies followed in medicine.
+Lindholz et al.~\cite{lindholz2026} had LLMs write a small network in one reply from medical knowledge alone on $28\times28$ MedMNIST images, including PneumoniaMNIST; the networks were above chance but below gradient training on 256 labels.
+Varam et al.~\cite{varam2026} showed that with practice feedback an LLM could write an EEG classifier from zeros, but could not improve an already well-trained one.
+Others use LLMs to audit small clinical networks from their weights~\cite{nusrat2026,liu2026}, and a critique finds that LLMs' readings of weights often rest on recognizing familiar datasets~\cite{ahmed2026}.
+
+Our earlier preprint~\cite{hindi2026} tested two OpenAI models on full-resolution pediatric chest radiographs with patient-grouped splits.
+Feedback on the network's own channels lifted the LLM-written networks above random search and above the same network trained on the same practice images, but a fixed bank of edge filters read out by a mechanical rule did better on the test collection.
+That result left three questions open.
+Is the behaviour specific to one vendor's models?
+Do LLM-written networks generalize to another hospital, which is where small medical models usually fail~\cite{zech2018,degrave2021}?
+And is the step-by-step rationale that accompanies every LLM-written weight a faithful account of what the network does?
+
+This paper answers all three on the same task.
+Its contributions are:
+\begin{enumerate}
+\item A replication with four LLMs from three developers, eight conditions and three runs per condition, showing that the ordering of information conditions holds across models while zero-shot ability differs widely between them.
+\item External validation on 14,863 adult radiographs from a different source, with no image of that collection shown to any LLM or used to fit any rival. The best LLM-written networks match or exceed the same network trained on six times more images, and the edge-filter rival that won on the pediatric test collection drops to last place.
+\item A readout-only condition in which the LLM writes the last layer on fixed textbook filters, which separates the contribution of the LLM's own filters from that of its readout.
+\item A quantitative test of the LLMs' explanations: every first-layer filter measured by rules fixed before any claim was coded, and an exact split of each prediction into image regions and channels.
+\end{enumerate}
+
+% =====================================================================
+\section{Methods}
+
+\begin{figure}[t]
+\centering
+\includegraphics{loop.pdf}
+\caption{The practice loop. Each run is a fresh conversation. The LLM returns a Python file that builds every weight; a static check and a sandbox enforce the rules. Practice passes score the network on practice images only. The FINAL file is scored once on each test collection. Conditions differ only in what the prompt and feedback contain (Table~\ref{tab:conds}).}
+\label{fig:loop}
+\end{figure}
+
+\subsection{Networks}
+\emph{Small CNN.} \texttt{WrittenCNN} has conv1 ($1\!\to\!16$, $5\times5$, stride 2), ReLU and $2\times2$ max-pooling, conv2 ($16\!\to\!32$, $3\times3$), ReLU and max-pooling, a $4\times4$ adaptive average pool, and one linear unit ($512\!\to\!1$): 5,569 parameters.
+The LLMs, the random rivals and gradient training all use this architecture.
+
+\emph{ResNet-50 last layer.} In condition G the backbone is an ImageNet ResNet-50~\cite{he2016}, never trained on radiographs and kept frozen; the LLM writes the last layer (2,048 weights and a bias) from zeros.
+In E and H the backbone is a ResNet-50 fine-tuned on the training split, and the LLM edits its trained last layer.
+
+\subsection{Information conditions and rules}
+Table~\ref{tab:conds} lists what each condition gives the LLM.
+Every prompt contains the architecture, the preprocessing code and the scoring rule, and describes the task (normal versus pneumonia in children aged one to five), but never names the dataset or its source.
+In a \emph{practice pass} the LLM sends a complete weight file, which is run once, with no training, on the next 256 of 782 practice images (cycling), and returns accuracy metrics and a per-image score table (Fig.~\ref{fig:loop}).
+The \emph{channel report} (F) adds, for each conv1 and conv2 channel, the mean activation per class, its \emph{separation} (the area under the receiver operating characteristic curve, AUROC, of that channel alone) and its silent share; for conv2 also its mean contribution to the logit.
+The \emph{feature report} (G, H) gives the same statistics for the 2,048 ResNet-50 features.
+The \emph{filter report} (R) gives them for the 256 features of a fixed filter bank.
+
+The LLM may import only \texttt{numpy} and \texttt{math}, may not read files, call the network or draw random numbers; a static check and an isolated subprocess enforce this.
+The prompts forbid optimization, gradient estimation, search loops and any weight computed as a formula of reported numbers; every change must be designed and explained.
+
+\begin{table}[t]
+\centering
+\caption{Information conditions, ordered by the information the LLM receives.}
+\label{tab:conds}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabular}{@{}llccl@{}}
+\toprule
+ & Network and task & Images & Passes & Feedback \\
+\midrule
+A & Small CNN, write all weights & -- & -- & -- \\
+C & Small CNN, write all weights & 16 & -- & -- \\
+B & Small CNN, write all weights & -- & $\le$20 & scores \\
+D & Small CNN, write all weights & 16 & $\le$20 & scores \\
+F & Small CNN, write all weights & 16 & $\le$20 & + channel report \\
+R & Fixed 16-filter bank, write readout & 16 & $\le$20 & + filter report \\
+\midrule
+G & Frozen ResNet-50, write last layer & -- & $\le$20 & + feature report \\
+E & Fine-tuned ResNet-50, edit last layer & -- & $\le$20 & scores \\
+H & Fine-tuned ResNet-50, edit last layer & -- & $\le$20 & + feature report \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rivals}
+\emph{Matched random search}~\cite{bergstra2012}: the best of $N$ randomly initialized networks scored on the same $N$ practice slices, where $N$ is the evaluation count of the matching LLM run; 100 repeats.
+\emph{Fixed filter banks}: 16 $5\times5$ filters in the conv1 geometry (256 features), either textbook (local mean, Sobel $x$ and $y$, Laplacian and 12 Gabor filters at three wavelengths and four orientations) or random (three seeds), read out by a \emph{selection rule} (the top-$k$ features by $|\text{separation}-0.5|$ with weights $\pm1/(k\sigma)$, $k$ chosen on practice images, no gradients) or by logistic regression with $C$ chosen by 5-fold cross-validation on the 782 practice images.
+\emph{Gradient training}: the same CNN trained with AdamW (learning rate $10^{-3}$, 12 epochs, seeds 42 and 43) on the 782 practice images (\emph{data-matched}) or on the 4,424 training images; for G, logistic-regression probes on frozen features; for E and H, the threshold moved by Youden's index and the last layer re-trained on the same practice images.
+
+\subsection{Condition R: readout on fixed filters}
+To separate the LLM's filters from its readout, condition R gives the LLM the textbook bank above, printed as numbers, and asks it to write only the 256 readout weights and the bias, with the same loop, rules and 16 example images as F.
+R is compared with the selection rule and logistic regression on the same features, and with each model's own F networks.
+
+\subsection{Explainability analysis}
+\emph{What each filter detects.}
+Each $5\times5$ conv1 kernel was typed as unused, brightness (one-signed smoothing), edge (mostly odd-symmetric energy), line, texture (three or more sign changes across the structure) or blob (isotropic spectrum), with its orientation from the power spectrum.
+These rules, and the scoring rule (type match; orientation within $22.5^\circ$), were committed to the public repository~\cite{repo} before any LLM's explanation was read.
+One author then coded the stated type and orientation of every filter from the FINAL reply of each of the 12 F transcripts (192 filters); a second coder coded a random 25\%.
+Two defects in the frozen rules appeared when scoring and are reported as a separately labeled sensitivity analysis: zero-sum centre-surround kernels were typed as brightness, and odd diagonal kernels with spread spectra as blobs.
+
+\emph{Where each network looks and which channels carry the decision.}
+Because the CNN ends in a linear unit on a $4\times4$ pooled grid, each logit splits exactly into 16 cell contributions and 32 channel contributions (fully connected weight times pooled activation).
+The split was computed in double precision; parts plus bias equal the logit within $7\times10^{-15}$ on both test collections.
+Removing a conv2 channel removes exactly its contribution, which gives the AUROC drop per channel.
+An LLM's stated importance of a channel (cell) is the sum of absolute readout weights it assigned to it, as described in its final reply.
+
+% =====================================================================
+\section{Experimental Setup}
+
+\emph{Development data.}
+The Kermany pediatric chest radiograph collection~\cite{kermany2018} contains frontal radiographs of children aged one to five.
+Images are converted to 8-bit grayscale, padded to a square with black bars and resized to $224\times224$.
+After removing byte-identical duplicates, the training pool is split \emph{by patient} into 4,424 training and 782 practice images, the only source of LLM feedback for A--D, F, G and R.
+The official test collection (618 images after duplicate removal: 231 normal, 387 pneumonia) is scored once per run.
+Because the fine-tuned ResNet-50 is near-perfect on the practice images (AUROC 0.9995), E and H take feedback from one patient-grouped half of the test collection (306 images) and are scored on the other half (312 children); they measure adaptation to the test site, not held-out generalization.
+
+\emph{External test collection.}
+The RSNA Pneumonia Detection Challenge collection~\cite{shih2019} contains adult frontal radiographs from the NIH ChestX-ray14 set, annotated by radiologists.
+We kept one image per patient labeled ``Lung Opacity'' (positive, 6,012) or ``Normal'' (negative, 8,851), dropped the ``No Lung Opacity / Not Normal'' class, and applied the same preprocessing: 14,863 images.
+The collection differs in age group, hospital, scanner and label definition.
+No RSNA image was shown to any LLM or used to fit any rival, and every network was applied unchanged.
+
+\emph{LLM runs.}
+GPT-6 Astra was run by hand in its chat interface (one run per condition; three for F).
+GPT-6.2 Astra (OpenAI Responses API, reasoning effort high), Claude Fable 5.2 (Anthropic Messages API, effort high) and Kimi K3.1 Pro (Moonshot AI, through OpenRouter, effort high) ran every condition three times through one script, which sends the same prompt and attachments, runs every practice file identically and resends the full history each turn.
+The 72 API runs of A--H used 69.6\,M input and 4.95\,M output tokens; the nine R runs used 4.1\,M and 0.49\,M.
+All prompts, transcripts, weight files and token counts are public~\cite{repo}.
+
+\emph{Statistics.}
+The primary metric is AUROC with 95\% bootstrap intervals; comparisons use 2,000 paired resamples of images, with the runs of one condition averaged within each resample.
+For three runs we report mean $\pm$ sample standard deviation.
+
+% =====================================================================
+\section{Results}
+
+\begin{table*}[t]
+\centering
+\caption{Test AUROC on the pediatric test collection (Kermany, $n{=}618$) and, unchanged, on adult radiographs (RSNA, $n{=}14{,}863$). API models: mean\,$\pm$\,SD of three runs. GPT-6: one chat run (F: three). E and H are scored on the 312-child half of the pediatric test collection. The GPT-6 E and H edits were written for a first fine-tuned checkpoint trained with the same seed and settings (there: unedited 0.954, E 0.954, H 0.976); shown here applied unchanged to the checkpoint used by all API runs.}
+\label{tab:main}
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\begin{tabular}{@{}lcccc@{\hspace{10pt}}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Pediatric test (Kermany)} & \multicolumn{4}{c}{Adult external (RSNA)} \\
+\cmidrule(r{10pt}){2-5}\cmidrule{6-9}
+Condition & GPT-6 & GPT-6.2 & Fable 5.2 & Kimi K3.1 & GPT-6 & GPT-6.2 & Fable 5.2 & Kimi K3.1 \\
+\midrule
+A\; zero-shot & 0.519 & \pmsd{0.637}{0.031} & \pmsd{0.809}{0.024} & \pmsd{0.422}{0.024} & 0.520 & \pmsd{0.690}{0.025} & \pmsd{0.756}{0.019} & \pmsd{0.516}{0.042} \\
+C\; 16 example images & 0.599 & \pmsd{0.711}{0.035} & \pmsd{0.684}{0.131} & \pmsd{0.396}{0.044} & 0.637 & \pmsd{0.680}{0.015} & \pmsd{0.726}{0.039} & \pmsd{0.489}{0.091} \\
+B\; practice scores & 0.737 & \pmsd{0.793}{0.007} & \pmsd{0.870}{0.007} & \pmsd{0.890}{0.028} & 0.712 & \textbf{\pmsd{0.792}{0.030}} & \pmsd{0.741}{0.000} & \pmsd{0.700}{0.034} \\
+D\; images + practice & 0.745 & \pmsd{0.814}{0.010} & \pmsd{0.835}{0.031} & \pmsd{0.806}{0.081} & 0.723 & \pmsd{0.779}{0.021} & \pmsd{0.774}{0.032} & \pmsd{0.685}{0.033} \\
+F\; + channel report & \pmsd{0.859}{0.020} & \pmsd{0.847}{0.015} & \pmsd{0.859}{0.020} & \pmsd{0.846}{0.029} & \pmsd{0.718}{0.028} & \pmsd{0.735}{0.026} & \textbf{\pmsd{0.776}{0.030}} & \pmsd{0.682}{0.009} \\
+R\; readout on fixed filters & -- & \pmsd{0.841}{0.004} & \pmsd{0.886}{0.009} & \pmsd{0.843}{0.003} & -- & \pmsd{0.712}{0.023} & \pmsd{0.701}{0.003} & \pmsd{0.710}{0.076} \\
+\midrule
+G\; frozen ResNet-50, write layer & 0.902 & \pmsd{0.903}{0.007} & \pmsd{0.889}{0.007} & \pmsd{0.897}{0.011} & 0.757 & \pmsd{0.740}{0.036} & \pmsd{0.721}{0.022} & \pmsd{0.740}{0.023} \\
+E\; fine-tuned, edit, scores & 0.965 & \pmsd{0.965}{0.001} & \pmsd{0.965}{0.000} & \pmsd{0.965}{0.000} & 0.944 & \pmsd{0.941}{0.000} & \pmsd{0.944}{0.000} & \pmsd{0.944}{0.000} \\
+H\; fine-tuned, edit, + report & 0.977 & \pmsd{0.978}{0.004} & \pmsd{0.974}{0.000} & \pmsd{0.973}{0.001} & 0.942 & \pmsd{0.945}{0.001} & \pmsd{0.937}{0.006} & \pmsd{0.942}{0.004} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Rivals without an LLM}} & \multicolumn{2}{c}{\emph{Pediatric}} & \multicolumn{4}{c}{\emph{Adult}} \\
+\multicolumn{3}{@{}l}{Same CNN, trained on the 782 practice images (2 seeds)} & \multicolumn{2}{c}{0.734} & \multicolumn{4}{c}{0.699} \\
+\multicolumn{3}{@{}l}{Same CNN, trained on 4,424 training images (2 seeds)} & \multicolumn{2}{c}{0.882} & \multicolumn{4}{c}{0.768} \\
+\multicolumn{3}{@{}l}{Edge filter bank + selection rule (no gradients)} & \multicolumn{2}{c}{\textbf{0.893}} & \multicolumn{4}{c}{0.674} \\
+\multicolumn{3}{@{}l}{Edge filter bank + logistic regression (782 images)} & \multicolumn{2}{c}{0.913} & \multicolumn{4}{c}{0.693} \\
+\multicolumn{3}{@{}l}{Random filter banks + rule / + logistic regression (3 seeds)} & \multicolumn{2}{c}{0.776--0.800 / 0.892--0.907} & \multicolumn{4}{c}{0.552--0.729 / 0.475--0.635} \\
+\multicolumn{3}{@{}l}{G rivals: selection rule / probe, 782 images / probe, 4,424 images} & \multicolumn{2}{c}{0.883 / 0.928 / 0.947} & \multicolumn{4}{c}{0.723 / 0.821 / 0.834} \\
+\multicolumn{3}{@{}l}{E, H rivals: unedited / last layer re-trained on 306 images} & \multicolumn{2}{c}{0.965 / 0.982} & \multicolumn{4}{c}{0.944 / 0.944} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{The information ladder across four models}
+Table~\ref{tab:main} gives every condition for every model.
+Practice feedback helped every model, and the channel report brought all four to the same level (F: 0.846--0.859) although they started far apart: zero-shot AUROC ranged from 0.422 (Kimi, below chance) to 0.809 (Fable).
+Example images alone (C) did not help reliably and made Fable less consistent (0.578--0.831).
+Every GPT-6 and GPT-6.2 F run scored above the best of 100 matched random searches with the same number of evaluations, and every F network beat the same CNN trained on the same 782 practice images (0.734), but as a group they stayed below training on all 4,424 images (0.882; the best single network equalled it) and below the edge-filter bank with the selection rule (0.893; paired differences $-0.034$ to $-0.047$).
+On the ResNet-50, LLM-written layers on frozen features (G: 0.889--0.903) scored above the selection rule (0.883) on average but below a trained probe (0.928--0.947), and editing with the feature report (H) raised every network above its unedited version (0.965 $\to$ 0.973--0.978), as did re-training the layer on the same 306 images (0.982).
+A single chat run of Fable with the same F prompt reached 0.876.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.97\textwidth]{rsna_transfer_journal.png}
+\caption{Pediatric test AUROC (hollow) and, unchanged, adult RSNA AUROC (filled), mean of runs per model and condition; arrows run from one to the other. (a) Small CNN: every LLM's B, D and F networks fall less than the edge-filter rival, and the best fall less than the CNN trained on 4,424 images. (b) ResNet-50: written heads stay below the probes on both collections, and the editing gains of H disappear on adult radiographs.}
+\label{fig:rsna}
+\end{figure*}
+
+\subsection{External validation on adult radiographs}
+All networks lost accuracy on adult radiographs (Fig.~\ref{fig:rsna}), but not equally.
+The rival that had won on the pediatric collection lost most: the edge-filter bank with the selection rule fell from 0.893 to 0.674, and with logistic regression from 0.913 to 0.693.
+The trained CNN fell from 0.882 to 0.768, and the data-matched CNN from 0.734 to 0.699.
+The B, D and F networks of every LLM scored above the edge-filter rule on RSNA (paired differences $+0.009$ to $+0.118$, all intervals above zero).
+The GPT-6.2 B networks (0.792) exceeded the CNN trained on all 4,424 images ($+0.024$ [$+0.016$, $+0.033$]), as did the GPT-6.2 D networks ($+0.012$ [$+0.003$, $+0.020$]) and the Fable F networks (0.776; $+0.009$ [$+0.002$, $+0.016$]); the Fable D networks were level with it ($+0.006$ [$-0.002$, $+0.015$]).
+Fable's zero-shot networks (A), written without seeing any image or score, reached 0.756, above the data-matched CNN ($+0.057$ [$+0.047$, $+0.068$]).
+Transfer was not universal: Kimi's B, D and F networks, although as accurate as the others on children, fell to 0.682--0.700, level with or below the data-matched CNN (F: $-0.016$ [$-0.028$, $-0.005$]).
+
+On the ResNet-50 the picture reversed.
+Written heads on frozen features (G: 0.721--0.757) fell further than the probes (0.821--0.834), and the gains of H vanished: on adult radiographs no edited layer was better than the unedited network (0.944) by more than 0.001.
+The adaptation that H achieved with 306 labeled children did not transfer.
+
+\subsection{Own filters or readout? Condition R}
+With the textbook filters fixed, the LLM-written readouts reached 0.841--0.886 on the pediatric collection, close to the selection rule on the same features (0.893) and below logistic regression (0.913; Table~\ref{tab:main}).
+On adult radiographs all R readouts scored above the selection rule ($+0.028$ to $+0.039$), and above logistic regression for GPT-6.2 and Kimi ($+0.019$ and $+0.017$) but not clearly for Fable ($+0.008$ [$-0.005$, $+0.021$]).
+For the two models whose networks transferred best, however, the readout on textbook filters transferred worse than the model's own F network: by $-0.075$ [$-0.080$, $-0.071$] for Fable and $-0.022$ [$-0.026$, $-0.019$] for GPT-6.2.
+Kimi's R readouts transferred better than its F networks ($+0.028$ [$+0.024$, $+0.032$]).
+Where LLM-written networks transfer well, their filters, not only their readouts, carry the advantage.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{filter_atlas.png}
+\caption{First-layer filters of the median-AUROC F network of each model and of the CNN trained on 4,424 images, each scaled to its own maximum (red positive, blue negative). Labels give the type measured from the weights by rules fixed before any LLM explanation was coded; an asterisk marks filters typed differently by the post-hoc revision. LLM filters are symmetric textbook shapes; the trained filters are irregular, and their types are nominal.}
+\label{fig:atlas}
+\end{figure*}
+
+\subsection{Do the LLMs' explanations match their networks?}
+\emph{Filters.}
+The LLM-written filters are clean, symmetric textbook kernels (Fig.~\ref{fig:atlas}).
+Under the frozen rules the measured type matched the stated type for 179 of 192 filters (Table~\ref{tab:explain}); after correcting the two rule defects, for 191.
+The one remaining mismatch is a filter Fable called ``a thin bright ridge (centre-surround)'' whose weights are isotropic.
+Every one of the 84 stated orientations matched; 31 edge and line filters, mostly diagonal, were described without a direction and could not be scored.
+Agreement between the two coders on the double-coded 25\% was \todo{Cohen's kappa from the double-coding sheet}.
+
+\begin{table}[t]
+\centering
+\caption{The LLMs' explanations against their F networks (three per model). Filters: stated type matches measured type, frozen rules (revised rules); orientations: stated and matched. Cells and channels: Spearman correlation between stated importance and measured importance (mean absolute contribution; AUROC drop when removed), per network; ``unif.'': uniform readout, nothing to rank. Last column: channels carrying 80\% of the total AUROC drop.}
+\label{tab:explain}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Type & Orient. & Cells $\rho$ & Channels $\rho$ & Ch.\,80\% \\
+\midrule
+GPT-6 & 48 (48) & 23/23 & 0.93, unif., unif. & 0.36, $-$0.87, -- & 1, 2, 1 \\
+GPT-6.2 & 46 (48) & 23/23 & 0.79, 0.23, 0.54 & 0.37, 0.03, $-$0.01 & 9, 3, 3 \\
+Fable 5.2 & 47 (47) & 22/22 & 0.89, 0.98, 0.97 & 0.05, 0.26, $-$0.36 & 9, 6, 6 \\
+Kimi K3.1 & 38 (48) & 16/16 & unif., unif., 0.92 & 0.80, 0.17, -- & 1, 3, 1 \\
+\midrule
+Trained CNN & -- & -- & -- & -- & 9, 11 \\
+\bottomrule
+\multicolumn{6}{@{}l}{--: two or fewer channels carry weight, no correlation.}
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{contribution_maps.png}
+\caption{Share of the absolute logit contribution from each cell of the final $4\times4$ grid, averaged over the pediatric test collection (top) and RSNA (bottom), for the networks of Fig.~\ref{fig:atlas}. The orange box marks the four central cells; ``border'' is the share of the 12 outer cells (0.75 for a readout that weighs every cell alike). Maps change little between collections.}
+\label{fig:maps}
+\end{figure*}
+
+\emph{Regions.}
+Where an LLM gave its readout a spatial weighting, the network's evidence followed it: stated and measured cell importance correlated at 0.89--0.98 for Fable and 0.92--0.93 for the GPT-6 and Kimi networks that had one, and at 0.23--0.79 for GPT-6.2.
+Four networks weighed all cells equally.
+Fable's median network drew a quarter of its evidence from a single upper side cell (Fig.~\ref{fig:maps}); the others spread it like the trained CNN.
+Reliance on border cells did not explain transfer: the border share on children (0.35--0.87) was unrelated to the loss on adults across the 12 F networks (Spearman $\rho=0.01$).
+
+\emph{Channels.}
+Which channels an LLM said mattered barely predicted which did: the correlation between stated and measured channel importance had median 0.11 and ranged from $-0.87$ to $0.80$ (Table~\ref{tab:explain}).
+The decision was also more concentrated than the explanations suggested: in 8 of 12 F networks, one to three channels carried 80\% of the total AUROC drop, against 9 and 11 channels in the trained CNNs.
+
+\subsection{Shortcut check}
+On the pediatric collection, image size alone separates the classes (original width: AUROC 0.952 on the test collection), and black-bar padding separates them on the practice images (0.877) but much less on the test collection (0.703).
+Scored on stretched images with no padding, the GPT-6 F networks kept their AUROC (0.842--0.877; Fable chat 0.900), whereas the trained CNN improved (0.882 $\to$ 0.918), suggesting that gradient training picks up the padding cue~\cite{geirhos2020}.
+This is consistent with the smaller loss of the LLM-written networks on RSNA, whose images carry no such padding pattern.
+
+% =====================================================================
+\section{Discussion}
+Across four LLMs from three developers, writing every weight of a medical classifier by reasoning is feasible and reproducible, and the models converge to the same accuracy once they see feedback on their own channels.
+On the development site the LLM-written networks lose to a fixed edge-filter bank and to full gradient training.
+Off the development site the order changes: the best LLM-written networks match or beat the CNN trained on six times more images, and the edge-filter bank drops to last place.
+Condition R shows where the advantage comes from for these models: on fixed textbook filters, the same LLMs write readouts that transfer worse than their own networks.
+The LLMs' filters are designed from radiographic concepts (rib and diaphragm edges, heart borders, local brightness ramps), not fitted to the pixels of one hospital, and that may be why they travel better.
+
+This is not a general win for weight-writing.
+Kimi's networks matched the others on children but transferred no better than the data-matched CNN, and on the ResNet-50 every LLM advantage disappeared at the new site.
+Editing a fine-tuned network with feedback from 306 test-site images (H) improved it on that site only, a warning for any feedback-driven adaptation, by an LLM or by re-training.
+
+The explainability results qualify the main attraction of LLM-written weights, their legibility.
+The descriptions of individual filters are accurate because the LLMs build filters from formulas.
+The readout explanations are less reliable: the models describe a distributed vote, while the measured decision often rests on one to three channels.
+A stated rationale for an LLM-written medical model is therefore a hypothesis to test, and the exact decomposition used here is a cheap way to test it for small linear-readout networks.
+
+\emph{Relation to prior results.}
+Lindholz et al.~\cite{lindholz2026} report a knowledge-only network at AUROC 0.854 on PneumoniaMNIST; our zero-shot networks range from 0.422 to 0.809.
+Their prompt named the dataset but did not describe the images, whereas ours described the task and image preparation but never named the dataset; their images are $28\times28$, ours $224\times224$, and they note that exposure of public MedMNIST data during LLM training cannot be excluded~\cite{ahmed2026}.
+Varam et al.~\cite{varam2026} found that no LLM improved a well-trained EEG network; our H edits did improve a fine-tuned ResNet-50 on its own site, but not on another.
+
+\emph{Limitations.}
+Development used one pediatric collection and external validation one adult collection, with a different label definition; a second pediatric site would separate age from site effects.
+GPT-6 ran one chat per condition (three for F).
+E and H use half of the pediatric test collection for feedback.
+The explainability analysis covers F networks only, with one primary coder.
+The LLMs' own compute is reported only as tokens, and model versions may change behind the same interface names.
+
+% =====================================================================
+\section{Conclusion}
+LLMs can write the weights of a small medical image classifier by reasoning, without gradients, and for some models those networks hold up at a new hospital better than the same network trained on six times more data.
+Their advantage comes from filters of their own design.
+Their explanations of individual filters are accurate, but their account of which parts of the network decide is not, and should be checked rather than trusted.
+
+\section*{Data and Code Availability}
+The Kermany and RSNA collections are public~\cite{kermany2018,shih2019}.
+All code, prompts, transcripts, weight files, practice logs, explainability codes and result files are public~\cite{repo}.
+
+\section*{Acknowledgment}
+This work began as a course project in CSBP711 at United Arab Emirates University.
+GPT-6 Astra, GPT-6.2 Astra, Claude Fable 5.2 and Kimi K3.1 Pro are the systems under study.
+Claude (Anthropic) was used as a coding and writing assistant: it wrote pipeline code (practice and API runners, reports, static checks, rival methods, external validation, explainability analysis and figures) and drafted the manuscript text in all sections from the authors' results.
+The authors ran every experiment, checked the transcripts against the rules, verified every number against the result files, and take full responsibility for the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

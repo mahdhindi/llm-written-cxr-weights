@@ -1,0 +1,27 @@
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{tikzpicture}[
+  node distance=3mm and 3mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=9mm, text width=17mm, fill=gray!8},
+  hot/.style={box, fill=orange!15},
+  arr/.style={-{Stealth[length=1.6mm]}, thick}]
+\node[box] (prompt) {Prompt: task, preprocessing, code};
+\node[hot, right=of prompt] (llm) {LLM writes a weight file};
+\node[box, right=of llm] (check) {Static check + sandbox};
+\node[box, below=5mm of check] (pass) {Practice pass, \emph{no training}};
+\node[box, below=5mm of llm] (fb) {Feedback: scores [+ report]};
+\node[hot, below=5mm of prompt] (final) {FINAL file};
+\node[box, below=4mm of final, text width=56mm] (test) {Scored once: pediatric test (618) and adult RSNA (14,863)};
+\draw[arr] (prompt) -- (llm);
+\draw[arr] (llm) -- (check);
+\draw[arr] (check) -- (pass);
+\draw[arr] (pass) -- (fb);
+\draw[arr] (fb) -- node[right, font=\scriptsize] {$\le$20} (llm);
+\draw[arr] (llm.south west) -- (final.north east);
+\draw[arr] (final) -- (test);
+\end{tikzpicture}
+\end{document}
