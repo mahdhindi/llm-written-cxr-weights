@@ -61,12 +61,13 @@ Several studies followed in medicine.
 Lindholz et al.~\cite{lindholz2026} had LLMs write a small network in one reply from medical knowledge alone on $28\times28$ MedMNIST images, including PneumoniaMNIST; the networks were above chance but below gradient training on 256 labels.
 Varam et al.~\cite{varam2026} showed that with practice feedback an LLM could write an EEG classifier from zeros, but could not improve an already well-trained one.
 Others use LLMs to audit small clinical networks from their weights~\cite{nusrat2026,liu2026}, and a critique finds that LLMs' readings of weights often rest on recognizing familiar datasets~\cite{ahmed2026}.
+More broadly, multimodal LLMs have been built for the diagnosis of pediatric pneumonia~\cite{tian2025}, and frameworks proposed to judge not only the accuracy of LLMs' diagnoses on medical images but also the quality of their explanations~\cite{hazra2025}; in those works the LLM is the classifier, whereas here it writes one.
 
 Our earlier preprint~\cite{hindi2026} tested two OpenAI models on full-resolution pediatric chest radiographs with patient-grouped splits.
 Feedback on the network's own channels lifted the LLM-written networks above random search and above the same network trained on the same practice images, but a fixed bank of edge filters read out by a mechanical rule did better on the test collection.
 That result left three questions open.
 Is the behaviour specific to one vendor's models?
-Do LLM-written networks generalize to another hospital, which is where small medical models usually fail~\cite{zech2018,degrave2021}?
+Do LLM-written networks generalize to another hospital, which is where small medical models usually fail~\cite{zech2018,degrave2021} and which domain-generalization methods address by randomizing image style~\cite{zunaed2024} or suppressing confounders such as support devices~\cite{nguyen2026}?
 And is the step-by-step rationale that accompanies every LLM-written weight a faithful account of what the network does?
 
 This paper answers all three on the same task.
@@ -315,7 +316,7 @@ Across four LLMs from three developers, writing every weight of a medical classi
 On the development site the LLM-written networks lose to a fixed edge-filter bank and to full gradient training.
 Off the development site the order changes: the best LLM-written networks match or beat the CNN trained on six times more images, and the edge-filter bank drops to last place.
 Condition R shows where the advantage comes from for these models: on fixed textbook filters, the same LLMs write readouts that transfer worse than their own networks.
-The LLMs' filters are designed from radiographic concepts (rib and diaphragm edges, heart borders, local brightness ramps), not fitted to the pixels of one hospital, and that may be why they travel better.
+The LLMs' filters are designed from radiographic concepts (rib and diaphragm edges, heart borders, local brightness ramps), not fitted to the pixels of one hospital, and that may be why they travel better; trained CNNs are known to favour image style over anatomical content, which hampers transfer to unseen sites~\cite{zunaed2024}.
 
 This is not a general win for weight-writing.
 Kimi's networks matched the others on children but transferred no better than the data-matched CNN, and on the ResNet-50 every LLM advantage disappeared at the new site.
