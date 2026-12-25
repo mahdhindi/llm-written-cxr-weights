@@ -327,23 +327,30 @@ The descriptions of individual filters are accurate because the LLMs build filte
 The readout explanations are less reliable: the models describe a distributed vote, while the measured decision often rests on one to three channels.
 A stated rationale for an LLM-written medical model is therefore a hypothesis to test, and the exact decomposition used here is a cheap way to test it for small linear-readout networks.
 
-\emph{Relation to prior results.}
+\subsection{Relation to Prior Results}
 Lindholz et al.~\cite{lindholz2026} report a knowledge-only network at AUROC 0.854 on PneumoniaMNIST; our zero-shot networks range from 0.422 to 0.809.
 Their prompt named the dataset but did not describe the images, whereas ours described the task and image preparation but never named the dataset; their images are $28\times28$, ours $224\times224$, and they note that exposure of public MedMNIST data during LLM training cannot be excluded~\cite{ahmed2026}.
 Varam et al.~\cite{varam2026} found that no LLM improved a well-trained EEG network; our H edits did improve a fine-tuned ResNet-50 on its own site, but not on another.
 
-\emph{Limitations.}
-Development used one pediatric collection and external validation one adult collection, with a different label definition; a second pediatric site would separate age from site effects.
+\subsection{Limitations and Future Work}
+Development used one pediatric collection and external validation one adult collection, with a different label definition, so age and site effects cannot be separated.
 GPT-6 ran one chat per condition (three for F).
 E and H use half of the pediatric test collection for feedback.
 The explainability analysis covers F networks only, with one primary coder and an LLM as second coder.
 The LLMs' own compute is reported only as tokens, and model versions may change behind the same interface names.
+
+Future work should test LLM-written networks on a second pediatric collection and normalize image size and padding before any feedback, so that no network can use acquisition cues.
+The explainability analysis can be extended at no API cost to the B and D networks.
+Because the exact decomposition shows which channels decide, it could also be returned to the LLM as feedback, to test whether its account of its own readout then becomes faithful.
 
 % =====================================================================
 \section{Conclusion}
 LLMs can write the weights of a small medical image classifier by reasoning, without gradients, and for some models those networks hold up at a new hospital better than the same network trained on six times more data.
 Their advantage comes from filters of their own design.
 Their explanations of individual filters are accurate, but their account of which parts of the network decide is not, and should be checked rather than trusted.
+
+\section*{Ethics Statement}
+This study used only public, de-identified image collections~\cite{kermany2018,shih2019}; no data were collected from human participants, so no additional ethics approval was sought.
 
 \section*{Data and Code Availability}
 The Kermany and RSNA collections are public~\cite{kermany2018,shih2019}.
