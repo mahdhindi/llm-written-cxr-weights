@@ -1,0 +1,49 @@
+model,run,filter,quote,type (brightness/edge/line/texture/blob/unused),orientation (0/45/90/135 or blank)
+GPT-6 (chat),1,7,Brightening leftward,edge,90
+GPT-6 (chat),1,9,Brightening upward,edge,0
+GPT-6 (chat),1,11,Horizontal dark lines,line,0
+GPT-6 (chat),1,12,Vertical bright lines,line,90
+GPT-6 (chat),1,15,Antidiagonal bright lines,line,45
+GPT-6.2,1,0,smoothed brightness,brightness,
+GPT-6.2,1,8,left/right difference,edge,90
+GPT-6.2,1,9,"left/right difference, opposite polarity",edge,90
+GPT-6.2,1,12,the other diagonal,edge,
+GPT-6.2,1,14,copy of 6 with threshold 1/16 (caps a boundary's response),edge,
+Claude Fable 5.2,1,0,darkness ramp relu(0.06 - local mean),brightness,
+Claude Fable 5.2,1,3,darkness ramp t=0.30,brightness,
+Kimi K3.1 Pro,1,0,normalized binomial/Gaussian-like local intensity,brightness,
+Kimi K3.1 Pro,1,4,"horizontal derivative, positive",edge,90
+Kimi K3.1 Pro,1,5,"horizontal derivative, negative",edge,90
+Kimi K3.1 Pro,1,8,diagonal derivative,edge,135
+Kimi K3.1 Pro,1,13,"fine center-surround residual, opposite sign",blob,
+GPT-6 (chat),2,0,five-by-five mean brightness,brightness,
+GPT-6 (chat),2,2,bright central detail relative to a surrounding ring,blob,
+GPT-6 (chat),2,4,horizontal gradient,edge,90
+GPT-6 (chat),2,6,vertical gradient,edge,0
+GPT-6 (chat),2,13,dark horizontal lines,line,0
+GPT-6.2,2,6,intensity threshold 0.72,brightness,
+GPT-6.2,2,10,edges brightening toward the left,edge,90
+GPT-6.2,2,12,bright ridge at the other rib slope,line,
+Claude Fable 5.2,2,2,darker than 0.48 ramp,brightness,
+Claude Fable 5.2,2,3,darker than 0.62 ramp,brightness,
+Claude Fable 5.2,2,6,"smoothed derivative, bright right, threshold 0.08",edge,90
+Claude Fable 5.2,2,9,"smoothed derivative, bright above, threshold 0.24",edge,0
+Kimi K3.1 Pro,2,4,negative horizontal derivative,edge,90
+Kimi K3.1 Pro,2,9,positive diagonal derivative (other),edge,
+Kimi K3.1 Pro,2,10,negative diagonal derivative (other),edge,
+Kimi K3.1 Pro,2,14,dark horizontal line,line,0
+GPT-6 (chat),3,0,smoothed brightness,brightness,
+GPT-6 (chat),3,2,brightness above 0.30,brightness,
+GPT-6 (chat),3,12,"one diagonal direction, opposite polarity",edge,
+GPT-6.2,3,1,its complement (dark envelope),brightness,
+GPT-6.2,3,2,"bright line, horizontal",line,0
+GPT-6.2,3,8,"bright line, vertical",line,90
+GPT-6.2,3,9,"dark line, vertical",line,90
+GPT-6.2,3,11,"signed vertical intensity change, other sign",edge,0
+GPT-6.2,3,12,signed horizontal intensity change,edge,90
+Claude Fable 5.2,3,2,dark excess relu(0.40 - mean),brightness,
+Claude Fable 5.2,3,12,on-centre spot (thin bright lines),blob,
+Kimi K3.1 Pro,3,6,"vertical derivative, opposite sign",edge,0
+Kimi K3.1 Pro,3,7,diagonal derivative,edge,135
+Kimi K3.1 Pro,3,14,difference-of-Gaussians response,blob,
+Kimi K3.1 Pro,3,15,"difference-of-Gaussians response, opposite sign",blob,

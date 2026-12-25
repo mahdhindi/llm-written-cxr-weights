@@ -143,7 +143,7 @@ R is compared with the selection rule and logistic regression on the same featur
 \emph{What each filter detects.}
 Each $5\times5$ conv1 kernel was typed as unused, brightness (one-signed smoothing), edge (mostly odd-symmetric energy), line, texture (three or more sign changes across the structure) or blob (isotropic spectrum), with its orientation from the power spectrum.
 These rules, and the scoring rule (type match; orientation within $22.5^\circ$), were committed to the public repository~\cite{repo} before any LLM's explanation was read.
-One author then coded the stated type and orientation of every filter from the FINAL reply of each of the 12 F transcripts (192 filters); a second coder coded a random 25\%.
+One author then coded the stated type and orientation of every filter from the FINAL reply of each of the 12 F transcripts (192 filters); a second coder coded a random 25\% (48 filters) from the codebook alone.
 Two defects in the frozen rules appeared when scoring and are reported as a separately labeled sensitivity analysis: zero-sum centre-surround kernels were typed as brightness, and odd diagonal kernels with spread spectra as blobs.
 
 \emph{Where each network looks and which channels carry the decision.}
@@ -264,7 +264,7 @@ The LLM-written filters are clean, symmetric textbook kernels (Fig.~\ref{fig:atl
 Under the frozen rules the measured type matched the stated type for 179 of 192 filters (Table~\ref{tab:explain}); after correcting the two rule defects, for 191.
 The one remaining mismatch is a filter Fable called ``a thin bright ridge (centre-surround)'' whose weights are isotropic.
 Every one of the 84 stated orientations matched; 31 edge and line filters, mostly diagonal, were described without a direction and could not be scored.
-Agreement between the two coders on the double-coded 25\% was \todo{Cohen's kappa from the double-coding sheet}.
+A second coder, the LLM Gemini Neon (Google; not otherwise used in the study), coded the 48-filter sample from the same codebook without seeing the primary codes: type agreed for 48 of 48 filters (Cohen's $\kappa=1.00$) and orientation for 45 of 48 ($\kappa=0.90$). Two disagreements were plain ``diagonal derivative'' claims that the primary coder had left unscored, although the codebook assigns them $135^\circ$; scored that way, 85 of 86 orientations match. The third was a description that refers to another filter, visible to the primary coder in the transcript but not on the sheet. \todo{agreement of the human second coder, when available}
 
 \begin{table}[t]
 \centering
